@@ -31,11 +31,19 @@
 
   function update() {
     for(const wheel of ['front','rear']){
-      byId('tyre-'+wheel+'-custom').disabled=byId('tyre-'+wheel).value!=='custom';
+      const selection=byId('tyre-'+wheel).value;
+      const field=byId('tyre-'+wheel+'-custom');
+      field.disabled=false;
+      field.readOnly=selection!=='custom';
+      if(selection!=='custom')field.value=selection;
+      else if(field.dataset.crrSource!=='custom')field.value='';
+      field.dataset.crrSource=selection;
     }
     const result=crr();
-    byId('tyre-crr').textContent=result===null?'Select both tyres to use Category 2 Crr. The planner uses an example Crr of 0.0090 meanwhile.':
+    byId('tyre-crr').classList.toggle('tyre-result-ready',result!==null);
+    byId('tyre-crr').textContent=result===null?'Select both tyres and enter any measured Crr values to calculate setup Crr. The planner uses an example Crr of 0.0090 meanwhile.':
       'Karrasch Category 2 setup Crr: '+result.toFixed(5)+' (weighted by front/rear load).';
+    byId('tyre-pressure').classList.remove('tyre-result-ready');
     const kg=value('mass') ? value('mass')*value('unit') : Number(byId('weather-mass').value || byId('weather-mass').defaultValue);
     const front=value('width-front'),rear=value('width-rear');
     if(!front||!rear||kg<35||kg>180||['mass','width-front','width-rear'].some(key=>!byId('tyre-'+key).validity.valid)){
@@ -46,6 +54,7 @@
     const [frontBalance,rearBalance]=distribution[value('balance')];
     const f=pressure(front,...inputs,frontBalance),r=pressure(rear,...inputs,rearBalance);
     const display=p=>(Math.round(p*2)/2).toFixed(1)+' psi ('+(p*.0689476).toFixed(1)+' bar)';
+    byId('tyre-pressure').classList.add('tyre-result-ready');
     byId('tyre-pressure').textContent='SILCA-model estimate · Front '+display(f)+' · Rear '+display(r)+'.';
   }
   window.DashTyres={crr,pressure};

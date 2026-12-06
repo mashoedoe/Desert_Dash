@@ -20,3 +20,5 @@
 .terrain-panel table {border-collapse:collapse;font-size:.9rem;text-align:right}
 .terrain-panel th,.terrain-panel td {padding:.4rem .55rem;border-bottom:1px solid #d8ded9;white-space:nowrap}
 .terrain-panel th:first-child,.terrain-panel td:first-child {text-align:left}
+
+.tyre-result-ready {font-weight:700}
