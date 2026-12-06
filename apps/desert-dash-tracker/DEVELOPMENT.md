@@ -1,0 +1,22 @@
+# Development record
+
+The tracker moved from its ChatGPT Sites source checkout to this repository as a public source snapshot with a preview-only tracking endpoint. The Hosted Sites source retains the original Git commits. The following is the chronology through the last pre-integration live revision.
+
+1. `bf62bcd34216c79cb0f6144ddb687fedfe8e54aa` Create the separate public spectator guide.
+2. `f80b57fac39c8cde7f035d54760c35d48c774ff8` Give all relay stages equal prominence.
+3. `f2e1da57e16df59d6abd6fab5ae63f2162429a57` Rebuild in Stanford’s layout and port Garmin controls.
+4. `2fff84ef49e73138c42410894bc7466ffbef6e26` Add stage-specific organiser map views.
+5. `555c832a6609959811e665b6cce9b03f4d203d69` Publish the 2025 illustrated maps.
+6. `989b468f98431ef0bd30dfc89cc2257b2b4bd22d` Split the 2024 GPX into five interactive stages.
+7. `f3364010ab261cf7121476dd55e75f35288965c6` Add live and historical wind and effort scenarios.
+8. `b60642c8ca4091b8de8450094acf37a5a20fc8f5` Add Karrasch Crr and SILCA tyre pressure.
+9. `97ddfd30eb52566e44aa0cd71e39e275a176ef22` Model altitude, heat and carbohydrate demand.
+10. `037f91ae836c4f4cd4c5c80e766d829b2ce4ebe5` Check GPX elevations against terrain and add figures.
+11. `393d2d95a17a966bf0223593d9cde69c1a465294` Make GPX elevation the primary source.
+12. `6f8dde5529704050d346c636e3c409ce9c3ff5bc` Keep GPX-only elevations and simplify gradient figures.
+13. `eff6d1f53ece0a3becc392971842447a3a744ed2` Set rider and system mass defaults.
+14. `9a11b97e6153405e5226dfbb5efc5da1a0a8d176` Set the baseline CP to 300 W.
+15. `39d742f8eff1a1fe4ee2c0489cff087d9c5881a0` Add teammate glycogen budgets and a private-result viewer.
+16. `7096f983a0ad679b8921d915cbe175b2558347a9` Model the teammate fat-oxidation ceiling.
+
+The GitHub continuation adds a browser-generated stage scenario and a local DashTraining runner. The browser ships no private signature, and the runner produces a private summary for the browser viewer. Public defaults and the generic glycogen model remain separate from the private model.
