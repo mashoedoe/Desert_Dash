@@ -34,6 +34,6 @@ The public app uses its generic calculator and has no connection to the private 
 
 ## Course and Garmin setup
 
-The 2024 GPX supplies the interactive line and elevation, and the 2025 maps are historical references. The 2026 course was still awaiting verification. The GitHub checkout uses an inactive, read-only Garmin status endpoint for previews. The owner updater and production authentication stay in the ChatGPT Sites source. Deploy public asset changes through the existing Sites checkout so its production Worker stays in place.
+The 2024 GPX supplies the interactive line and elevation, and the 2025 maps are historical references. The 2026 course was still awaiting verification. The GitHub checkout uses an inactive, read-only Garmin status endpoint for previews. The owner updater and production authentication are maintained in [private DashTraining](https://github.com/mashoedoe/DashTraining/tree/main/integrations/desert-dash-garmin) and deployed through the existing ChatGPT Sites checkout. The private folder contains the overlay command and owner setup instructions.
 
 See [Development record](DEVELOPMENT.md) for the source revision and feature history.
