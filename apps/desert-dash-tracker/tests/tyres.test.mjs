@@ -117,10 +117,11 @@ test('missing pavement uses its own nearest two measurements and is labelled',()
   const id='conti-terra-speed-700-45';
   assert.equal(data[id].pavement,null);
   field('front').value=field('rear').value=id;field('surface').value='354';change();
-  assert.match(field('crr').textContent,/extrapolated estimate; pavement baseline also estimated/);
+  assert.equal(field('crr').title,'extrapolated');
+  assert.equal(field('front-custom').title,'extrapolated');
   assert.ok(field('crr').classList.contains('tyre-result-ready'));
   field('surface').value='261';change();
-  assert.match(field('crr').textContent,/extrapolated estimate/);
+  assert.equal(field('crr').title,'extrapolated');
 });
 
 test('surface changes refresh both wheel fields, setup Crr, pressure and labels',()=>{
@@ -130,6 +131,8 @@ test('surface changes refresh both wheel fields, setup Crr, pressure and labels'
   assert.equal(field('front-custom').value,'0.01190');
   assert.equal(field('rear-custom').value,'0.01130');
   assert.match(field('crr').textContent,/^Category 3 gravel setup Crr: 0.01158/);
+  assert.equal(field('crr').title,'');
+  assert.equal(field('front-custom').title,'');
   assert.ok(field('crr').classList.contains('tyre-result-ready'));
   const pressure=field('pressure').textContent;
   field('surface').value='246.5';change();
@@ -139,16 +142,20 @@ test('surface changes refresh both wheel fields, setup Crr, pressure and labels'
   assert.notEqual(field('pressure').textContent,pressure);
   field('surface').value='225';change();
   assert.match(field('crr').textContent,/^Poor pavement \/ chipseal setup Crr:/);
-  assert.match(field('crr').textContent,/interpolated estimate/);
+  assert.equal(field('crr').title,'interpolated');
+  assert.equal(field('front-custom').title,'interpolated');
+  assert.doesNotMatch(field('crr').textContent,/interpolated|extrapolated/);
   field('surface').value='354';change();
   assert.equal(field('front-custom').value,'0.00307');
   assert.equal(field('rear-custom').value,'0.00280');
-  assert.match(field('crr').textContent,/^Indoor wood track setup Crr:.*extrapolated estimate/);
+  assert.match(field('crr').textContent,/^Indoor wood track setup Crr:/);
+  assert.equal(field('crr').title,'extrapolated');
   assert.ok(field('crr').classList.contains('tyre-result-ready'));
   field('surface').value='294';change();
   assert.equal(field('front-custom').value,'0.00429');
   assert.equal(field('rear-custom').value,'0.00392');
-  assert.match(field('crr').textContent,/^Outdoor concrete track setup Crr:.*extrapolated estimate/);
+  assert.match(field('crr').textContent,/^Outdoor concrete track setup Crr:/);
+  assert.equal(field('crr').title,'extrapolated');
 });
 
 test('custom Crr remains editable and is not overwritten by surface updates',()=>{
@@ -157,6 +164,7 @@ test('custom Crr remains editable and is not overwritten by surface updates',()=
   field('front').value='custom';change();
   assert.equal(field('front-custom').value,'');
   assert.equal(field('front-custom').readOnly,false);
+  assert.equal(field('front-custom').title,'');
   assert.equal(api.crr(),null);
   field('front-custom').value='.006';change();
   field('surface').value='225';change();

@@ -47,6 +47,9 @@
     }
     return surfaceCoefficient(window.DashTyreData?.tyres[field.value],value('surface'));
   }
+  function calculationType(crr) {
+    return !crr?.estimated ? '' : crr.extrapolated ? 'extrapolated' : 'interpolated';
+  }
   function crr() {
     const front=coefficient('front'),rear=coefficient('rear');
     if(front===null||rear===null)return null;
@@ -73,10 +76,14 @@
     for(const wheel of ['front','rear']){
       const selection=byId('tyre-'+wheel).value;
       const field=byId('tyre-'+wheel+'-custom');
+      const source=coefficient(wheel);
+      field.title=calculationType(source);
+      if(field.title)field.dataset.calculation=field.title;
+      else delete field.dataset.calculation;
       field.disabled=false;
       field.readOnly=selection!=='custom';
       if(selection!=='custom'){
-        const crr=coefficient(wheel);
+        const crr=source;
         field.value=crr ? crr.value.toFixed(5) : '';
         field.placeholder=selection ? 'No Crr data for this surface' : 'Select a tyre';
       }
@@ -91,14 +98,12 @@
     const selected=['front','rear'].every(wheel=>byId('tyre-'+wheel).value);
     const estimated=['front','rear'].some(wheel=>coefficient(wheel)?.estimated);
     const extrapolated=['front','rear'].some(wheel=>coefficient(wheel)?.extrapolated);
-    const pavementEstimated=['front','rear'].some(wheel=>coefficient(wheel)?.pavementEstimated);
+    byId('tyre-crr').title=result===null ? '' : extrapolated ? 'extrapolated' : estimated ? 'interpolated' : '';
     byId('tyre-crr').classList.toggle('tyre-result-ready',result!==null);
     byId('tyre-crr').textContent=result===null ?
       (selected ? surface+' Crr is unavailable for this setup. Choose "Enter a measured Crr" for any wheel without data and enter its value.' :
       'Select both tyres and enter any measured Crr values to calculate setup Crr.')+' The planner uses an example Crr of 0.0090 meanwhile.' :
-      surface+' setup Crr: '+result.toFixed(5)+' (weighted by front/rear load'+
-      (extrapolated?'; extrapolated estimate':estimated?'; interpolated estimate':'')+
-      (pavementEstimated?'; pavement baseline also estimated':'')+').';
+      surface+' setup Crr: '+result.toFixed(5)+' (weighted by front/rear load).';
     byId('tyre-pressure').classList.remove('tyre-result-ready');
     const kg=value('mass') ? value('mass')*value('unit') : Number(byId('weather-mass').value || byId('weather-mass').defaultValue);
     const front=value('width-front'),rear=value('width-rear');

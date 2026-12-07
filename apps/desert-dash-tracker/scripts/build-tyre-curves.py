@@ -50,6 +50,7 @@ for tyre in tyres:
         assert all(point["crr"] for point in tyre["points"])
 
 cards = []
+table_rows = []
 with PdfPages(PUBLIC / "tyre-curves.pdf", metadata={"Title": "Desert Dash tyre curve audit",
               "Author": "Desert Dash tracker", "Subject": "All public tyre/surface curves"}) as pdf:
     fig = plt.figure(figsize=(10.8, 7.4))
@@ -124,6 +125,21 @@ with PdfPages(PUBLIC / "tyre-curves.pdf", metadata={"Title": "Desert Dash tyre c
         cards.append(f'<article data-name="{html.escape(tyre["name"].lower(), quote=True)}" '
                      f'data-flag="{int(bool(note))}"><h2>{html.escape(tyre["name"])}</h2>'
                      f'<p class="note">{html.escape(note)}</p>{svg_text}</article>')
+        cells = []
+        for column, point in enumerate(tyre["points"]):
+            crr = point["crr"]
+            if not crr:
+                cells.append('<td aria-label="unavailable">&mdash;</td>')
+            elif not crr["estimated"]:
+                cells.append(f'<td>{crr["value"]:.5f}</td>')
+            else:
+                kind = "extrapolated" if crr.get("extrapolated") else "interpolated"
+                identifier = f"calculation-{index}-{column}"
+                cells.append(f'<td><button type="button" class="crr-value" data-calculation="{kind}" '
+                             f'aria-describedby="{identifier}">{crr["value"]:.5f}'
+                             f'<span id="{identifier}" class="value-tooltip" role="tooltip">{kind}</span></button></td>')
+        table_rows.append(f'<tr data-name="{html.escape(tyre["name"].lower(), quote=True)}" data-flag="{int(bool(note))}">'
+                          f'<th scope="row">{html.escape(tyre["name"])}</th>'+"".join(cells)+'</tr>')
 
 with (PUBLIC / "tyre-curves.csv").open("w", newline="", encoding="utf-8") as stream:
     writer = csv.writer(stream)
@@ -141,6 +157,17 @@ body{font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#193c33;background:#f5f8f4;
 main{max-width:1120px;margin:auto;padding:24px}h1{font-size:32px}h2{font-size:20px;margin-bottom:0}
 a{color:inherit}header,article{background:white;padding:20px;border:1px solid #d6dfd5;border-radius:10px;margin-bottom:20px}
 article svg{display:block;width:100%;height:auto}article h2,article>.note{position:absolute;left:-9999px}
+.table-scroll{max-height:65vh;overflow:auto;padding-bottom:40px;margin-bottom:24px;background:white}
+.crr-table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.crr-table caption{font-size:18px;font-weight:700;text-align:left;padding:12px}
+.crr-table th,.crr-table td{padding:10px;border-bottom:1px solid #d6dfd5;text-align:right;white-space:nowrap}
+.crr-table thead th{position:sticky;top:0;background:#edf3e9;z-index:2;white-space:normal;min-width:95px}
+.crr-table tbody th{position:sticky;left:0;background:white;text-align:left;z-index:1}
+.crr-value{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;text-decoration:underline dotted;text-underline-offset:4px}
+.crr-value:focus-visible{outline:2px solid #2263a4;outline-offset:4px}
+.value-tooltip{display:none;position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#193c33;color:white;padding:5px 9px;border-radius:4px;z-index:5;font-size:14px;font-weight:400;pointer-events:none}
+.crr-value:hover .value-tooltip,.crr-value:focus .value-tooltip{display:block}
+.crr-table td:last-child .value-tooltip{left:auto;right:0;transform:none}
 .controls{position:sticky;top:0;background:#f5f8f4;padding:12px 0;display:flex;gap:12px;z-index:2}
 input,select{font:inherit;padding:10px;border:1px solid #9bad9e;border-radius:6px;min-width:0}input{flex:1}.note{color:#92501d}
 @media print{.controls{display:none}article{break-after:page}}@media(max-width:600px){main{padding:12px}.controls{flex-direction:column}}
@@ -152,8 +179,10 @@ input,select{font:inherit;padding:10px;border:1px solid #9bad9e;border-radius:6p
 <a href="https://www.johnkarrasch.com/articles/91r4i2zatv4c86444ubl0hw4wx02l0">Public source table</a></p>
 <p class="note">Two small source pavement/drum reversals are retained. The RS PRO 32x50 has one measurement, so seven Crr values remain unavailable. Estimates are model assumptions, not additional field tests.</p></header>
 <div class="controls"><input id="filter" aria-label="Find a tyre" placeholder="Find a tyre"><select id="flag" aria-label="Filter curves"><option value="all">All tyres</option><option value="flagged">Source reversals / incomplete data</option></select></div>
-<p id="count" role="status">60 tyres shown</p>'''+"\n".join(cards)+'''
-<script>const cards=[...document.querySelectorAll('article')];function filter(){let n=0;for(const card of cards){card.hidden=!card.dataset.name.includes(document.getElementById('filter').value.toLowerCase())||(document.getElementById('flag').value==='flagged'&&card.dataset.flag!=='1');if(!card.hidden)n++;}document.getElementById('count').textContent=n+' tyres shown';}document.getElementById('filter').addEventListener('input',filter);document.getElementById('flag').addEventListener('change',filter);</script></main></body></html>'''
+<p id="count" role="status">60 tyres shown</p>
+<section id="crr-values" aria-label="Crr values"><p>Hover, focus or tap an underlined value to see whether it is interpolated or extrapolated. Tested values have no calculation tooltip.</p>
+<div class="table-scroll"><table class="crr-table"><caption>Crr values by tyre and surface</caption><thead><tr><th scope="col">Tyre</th>'''+''.join('<th scope="col">'+html.escape(p['label'])+'</th>' for p in tyres[0]['points'])+'''</tr></thead><tbody>'''+"\n".join(table_rows)+'''</tbody></table></div></section>'''+"\n".join(cards)+'''
+<script>const cards=[...document.querySelectorAll('article')],rows=[...document.querySelectorAll('.crr-table tbody tr')];function matches(item){return item.dataset.name.includes(document.getElementById('filter').value.toLowerCase())&&(document.getElementById('flag').value!=='flagged'||item.dataset.flag==='1');}function filter(){let n=0;for(const card of cards){card.hidden=!matches(card);if(!card.hidden)n++;}for(const row of rows)row.hidden=!matches(row);document.getElementById('count').textContent=n+' tyres shown';}document.getElementById('filter').addEventListener('input',filter);document.getElementById('flag').addEventListener('change',filter);for(const value of document.querySelectorAll('.crr-value'))value.addEventListener('click',()=>value.focus());</script></main></body></html>'''
 (PUBLIC / "tyre-curves.html").write_text(page, encoding="utf-8")
 stats = {"tyres": len(tyres), "available": available, "missing": len(tyres)*10-available,
          "crr_min": min(values), "crr_max": max(values), "source_reversals": anomalies}

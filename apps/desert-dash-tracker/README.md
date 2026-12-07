@@ -51,6 +51,8 @@ The Schwalbe G ONE RS PRO 32x50 has only one source measurement (pavement): its 
 
 Open `public/tyre-curves.html` for the searchable gallery or `public/tyre-curves.pdf` for the 61-page atlas, including one page per tyre. `public/tyre-curves.csv` contains all 600 tyre/surface rows and their measured/interpolated/extrapolated status. These are Crr and recommended-pressure curves against surface, not a measured Crr-versus-inflation-pressure relationship. Pressure curves use nominal width converted to mm and the stated common 110 kg / 700C / high-performance-casing reference setup. Same-width tyres share a pressure curve.
 
+The gallery includes a 60-row Crr table at `#crr-values`. Every calculated numeric cell has metadata that appears on hover, focus or tap: exactly `interpolated` or `extrapolated`. Source-tested values have no calculation tooltip. The calculator's automatic Crr fields and setup result use the same distinction through their title metadata; calculation type is no longer appended to the result sentence. CSV retains its `value_type` column because CSV has no hover metadata.
+
 Rebuild the atlas from the production JavaScript calculator with:
 
 ```powershell
