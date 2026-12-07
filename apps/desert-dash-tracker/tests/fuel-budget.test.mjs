@@ -12,13 +12,15 @@ function calculator() {
     createTBody(){const body=element();this.append(body);return body;}});
   const inputs={'body-fat':'',leg:'18',density:'18',pool:'2',fill:'100',fat:'40',share:'70',easy:'35',balanced:'50',hard:'65'};
   for(const [name,value] of Object.entries(inputs))elements['fuel-'+name]=element(value);
-  for(const name of ['fuel-leg-label','team-fuel-status','team-fuel-results'])elements[name]=element();
+  for(let i=0;i<3;i++)elements['pace-cp-'+i]=element(String(60+i*8));
+  for(const name of ['fuel-leg-label','team-fuel-status','team-fuel-results','pace-status'])elements[name]=element();
   const context=vm.createContext({window:{},document:{
     getElementById:id=>elements[id],createElement:()=>element(),addEventListener(){}}});
+  vm.runInContext(readFileSync(new URL('../public/pace-model.js',import.meta.url),'utf8'),context);
   vm.runInContext(readFileSync(new URL('../public/fuel-budget.js',import.meta.url),'utf8'),context);
   let simulations=0;
   return {elements,render(mass=100){
-    context.window.DashFuel.render(1,mass,()=>{simulations++;return [{eta:0,finish:3600,mechanicalPower:100,carbGrams:100}];});
+    context.window.DashFuel.render(1,mass,()=>{simulations++;return [{eta:0,finish:3600,stage:1,mechanicalPower:100,carbGrams:100}];});
   },get simulations(){return simulations;},get status(){return elements['team-fuel-status'].textContent;}};
 }
 

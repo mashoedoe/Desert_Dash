@@ -1,33 +1,20 @@
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  const labels = ['Easy','Balanced','Hard'];
-
-  function summarize(rows, muscleShare, fatLimit) {
-    let carbs=0, fat=0;
-    for(const row of rows){
-      const hours=(row.finish-row.eta)/3600;
-      const energy=row.mechanicalPower*hours*3.6/.23;
-      const fatEnergy=Math.max(0,Math.min(energy-row.carbGrams*16.7,fatLimit*hours*37));
-      fat+=fatEnergy/37;
-      carbs+=(energy-fatEnergy)/16.7;
-    }
-    const seconds = rows.at(-1).finish-rows[0].eta;
-    const power = rows.reduce((sum,row)=>sum+row.mechanicalPower*(row.finish-row.eta),0)/seconds;
-    return {carbs,fat,seconds,power,muscle:carbs*muscleShare*.9,finish:rows.at(-1).finish};
-  }
-
-  function solve(simulate, start, muscleShare, budgets, fatLimit) {
-    // Arrival-time weather can make depletion non-monotone with power.
-    // Evaluate the same candidates for each budget so feasible sets stay nested.
-    const candidates=Array.from({length:66},(_,i)=>summarize(simulate((20+i)/100),muscleShare,fatLimit));
-    const fastest=candidates.sort((a,b)=>a.seconds-b.seconds);
-    return budgets.map(budget=>fastest.find(candidate=>candidate.muscle<=start*budget));
+  const keys=['easy','balanced','hard'];
+  const modes=['stores','stores','stores'];
+  const targets=[35,50,65];
+  function edit(target) {
+    keys.forEach((key,index)=>{
+      if(target.id==='fuel-'+key){modes[index]='stores';targets[index]=Number(target.value);}
+      if(target.id==='pace-cp-'+index){modes[index]='cp';targets[index]=Number(target.value);}
+    });
   }
 
   function clear(message) {
     byId('team-fuel-status').textContent=message;
     byId('team-fuel-results').replaceChildren();
+    byId('pace-status').textContent='';
   }
 
   function render(selectedStage, riderMass, simulateStage) {
@@ -38,48 +25,45 @@
       clear('Enter a valid body-fat percentage from 1 to 65, or leave it blank.');
       return;
     }
-    const keys=['leg','density','pool','fill','fat','share','easy','balanced','hard'];
-    const fields=keys.map(key=>byId('fuel-'+key));
+    const inputKeys=['leg','density','pool','fill','fat','share'];
+    const fields=inputKeys.map(key=>byId('fuel-'+key));
+    fields.push(...keys.map((key,i)=>byId(modes[i]==='cp'?'pace-cp-'+i:'fuel-'+key)));
     if(fields.some(field=>!field.value||!field.validity.valid)){
       clear('Enter a valid value for each glycogen input.');
       return;
     }
-    const [leg,density,multiplier,fill,fatLimit,share,...percentages]=fields.map(field=>Number(field.value));
-    if(percentages[0]>percentages[1]||percentages[1]>percentages[2]){
-      clear('Set budgets in ascending order from Easy to Hard.');
-      return;
-    }
+    const [leg,density,multiplier,fill,fatLimit,share]=fields.map(field=>Number(field.value));
     const massBasis=hasBodyFat?riderMass*(1-Number(bodyFat.value)/100):riderMass;
     const legMass=massBasis*leg/100;
     const start=legMass*density*multiplier*fill/100;
     clear(Math.round(start)+' g estimated starting muscle glycogen per stage. Estimated leg lean mass: '+legMass.toFixed(1)+' kg from '+massBasis.toFixed(1)+' kg '+(hasBodyFat?'fat-free mass ('+Number(bodyFat.value)+'% body fat).':'rider mass; body fat not supplied.'));
+    const requests=keys.map((key,i)=>({mode:modes[i],value:targets[i]}));
+    const plans=window.DashPace.calculate(simulateStage,{stage:selectedStage,start,share:share/100,fatLimit,density,fill},requests);
     const table=document.createElement('table');
     const row=(values,heading=false)=>{
       const tr=document.createElement('tr');
       values.forEach(value=>{
         const cell=document.createElement(heading?'th':'td');
         if(heading)cell.scope='col';
-        cell.textContent=value;
-        tr.append(cell);
+        cell.textContent=value;tr.append(cell);
       });
       return tr;
     };
-    table.createTHead().append(row(['Stage','Budget','Moving time','Avg power','Muscle used','Muscle left','Total carbs used','Fat used'],true));
+    table.createTHead().append(row(['Scenario','Adjusted CP','Stores used','Moving time','Avg power','Muscle used','Muscle left','Total carbs used','Fat used','Muscle shortage'],true));
     const body=table.createTBody();
-    for(const stage of selectedStage?[selectedStage]:[1,2,3,4,5]){
-      const estimates=solve(fraction=>simulateStage(stage,fraction),start,share/100,percentages.map(n=>n/100),fatLimit);
-      estimates.forEach((r,index)=>{
-        const budget=labels[index]+' · '+percentages[index]+'%';
-        if(!r){
-          body.append(row([stage,budget,'Over budget at tested paces','—','—','—','—','—']));
-          return;
-        }
-        const minutes=Math.round(r.seconds/60);
-        body.append(row([stage,budget,Math.floor(minutes/60)+'h '+minutes%60+'m',
-          Math.round(r.power)+' W',Math.round(r.muscle)+' g',Math.round(start-r.muscle)+' g',Math.round(r.carbs)+' g',Math.round(r.fat)+' g']));
-      });
-    }
+    plans.forEach((r,i)=>{
+      if(r.note)targets[i]=modes[i]==='cp'?r.fraction*100:r.usedPercent;
+      byId('pace-cp-'+i).value=(r.fraction*100).toFixed(1);
+      byId('fuel-'+keys[i]).value=r.usedPercent.toFixed(1);
+      const tr=row([r.name+(r.warning?' · LOW GLYCOGEN':''),(r.fraction*100).toFixed(1)+'%',r.usedPercent.toFixed(1)+'%',
+        window.DashPace.duration(r.seconds),Math.round(r.power)+' W',Math.round(r.muscle)+' g',Math.round(r.remaining)+' g',Math.round(r.carbs)+' g',Math.round(r.fat)+' g',Math.round(r.muscleShortage)+' g']);
+      tr.className=r.warning?'fuel-warning':'';
+      tr.title=r.note||(r.warning?'Estimated remaining muscle concentration is below 300 mmol/kg dry mass.':'');
+      body.append(tr);
+    });
     byId('team-fuel-results').append(table);
+    byId('pace-status').textContent=(selectedStage?'Stage '+selectedStage+'.':'Full relay: a fresh rider starts each stage; stores-used % is the highest stage depletion. Table grams total all stages.')+' '+plans.filter(r=>r.note).map(r=>r.name+': '+r.note).join(' ');
+    return plans;
   }
 
   function parsePersonal(data) {
@@ -122,5 +106,5 @@
     display();
   });
 
-  window.DashFuel={render,clear};
+  window.DashFuel={render,clear,edit};
 })();

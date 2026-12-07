@@ -3,7 +3,6 @@
   const byId = id => document.getElementById(id);
   const W = window.RaceWind;
   const start = new Date('2026-12-11T15:30:00+02:00');
-  const levels = [['Conservative',.60],['Balanced',.68],['Brisk',.76]];
   const weather = {};
   let view, overlay, selection, csvUrl, generation = 0;
 
@@ -41,7 +40,9 @@
     const values = series.map(hourly=>{
       const speed=hourly?.wind_speed_10m?.[i], direction=hourly?.wind_direction_10m?.[i], air=hourly?.temperature_2m?.[i];
       const humidity=hourly?.relative_humidity_2m?.[i], sun=hourly?.shortwave_radiation?.[i];
-      if (![speed,direction,air,humidity,sun].every(Number.isFinite)) throw new Error('Missing hourly forecast');
+      if (![speed,direction,air,humidity,sun].every(Number.isFinite)) {
+        const error=new Error('Missing hourly forecast');error.code='WEATHER_COVERAGE';throw error;
+      }
       const angle=direction*Math.PI/180;
       return [speed*Math.sin(angle),speed*Math.cos(angle),air,humidity,sun];
     });
@@ -121,6 +122,7 @@
     byId('personal-scenario-export').disabled=true;
     byId('dash-draft').hidden=true;
     byId('weather-plans').replaceChildren();
+    window.DashFuel.clear('Loading the selected route scenario.');
     byId('wind-inspection').textContent='';
     byId('weather-status').textContent='Weather and pacing use the stage reference route.';
   }
@@ -157,26 +159,26 @@
       const bodyMass=Number(byId('weather-body').value || byId('weather-body').defaultValue);
       const height=Number(byId('weather-height').value || byId('weather-height').defaultValue);
       if (!byId('weather-body').validity.valid || !byId('weather-height').validity.valid || bodyMass>mass) throw new Error('Check rider and system mass');
-      const plans=levels.map(([name,factor])=>{
-        const rows=predict(segments,grids,ftp,factor,mass,window.DashTyres?.crr() ?? .009,bodyMass,height).filter(row=>!current.stage||row.stage===current.stage);
-        return {name,rows,power:Math.round(rows.reduce((sum,r)=>sum+r.mechanicalPower*(r.finish-r.eta),0)/(rows.at(-1).finish-rows[0].eta))};
-      });
-      if(byId('team-fuel').open){
-        const crr=window.DashTyres?.crr() ?? .009;
-        const relay=predict(segments,grids,ftp,.68,mass,crr,bodyMass,height);
-        window.DashFuel.render(current.stage,bodyMass,(stage,fraction)=>{
-          const stageSegments=segments.filter(row=>row.stage===stage);
-          const startSeconds=relay.find(row=>row.stage===stage).eta;
-          return predict(stageSegments,grids,ftp,fraction,mass,crr,bodyMass,height,startSeconds);
-        });
+      const scenarioSegments=segments.filter(row=>!current.stage||row.stage<=current.stage);
+      const plans=window.DashFuel.render(current.stage,bodyMass,fraction=>predict(scenarioSegments,grids,ftp,fraction,mass,window.DashTyres?.crr() ?? .009,bodyMass,height));
+      if(!plans){
+        byId('weather-plans').replaceChildren();selection=null;
+        if(overlay)current.group.removeLayer(overlay);
+        overlay=null;current.base.setStyle({opacity:1});
+        byId('dash-draft').hidden=true;
+        byId('personal-scenario-export').disabled=true;
+        byId('wind-csv').hidden=true;
+        byId('weather-status').textContent='Check the pacing and physiology inputs below.';
+        return;
       }
-      byId('weather-plans').replaceChildren(...plans.map(({name,rows,power},i)=>{
+      byId('weather-plans').replaceChildren(...plans.map((plan,i)=>{
+        const {name,power,seconds,finish,carbs,usedPercent,fraction,warning}=plan;
         const button=document.createElement('button');
-        button.className='draft-card';
+        button.className='draft-card'+(warning?' fuel-warning':'');
         button.type='button';
         button.setAttribute('aria-pressed',String(i===Number(byId('wind-pace').value)));
-        const minutes=Math.round((rows.at(-1).finish-rows[0].eta)/60);
-        button.textContent=name+' · '+power+' W · '+Math.floor(minutes/60)+'h '+minutes%60+'m · '+clock(rows.at(-1).finish)+' · '+Math.round(rows.reduce((sum,r)=>sum+r.carbGrams,0))+' g estimated carbohydrate use';
+        button.textContent=name+' · '+(fraction*100).toFixed(1)+'% adjusted CP · '+Math.round(power)+' W · '+window.DashPace.duration(seconds)+' · '+clock(finish)+' · '+Math.round(carbs)+' g total carbohydrate use · '+usedPercent.toFixed(1)+'% muscle stores used'+(warning?' · LOW GLYCOGEN':'');
+        button.title=plan.note;
         button.onclick=()=>{byId('wind-pace').value=String(i);render();};
         return button;
       }));
@@ -264,8 +266,9 @@
   document.addEventListener('DOMContentLoaded',()=>{
     byId('personal-scenario-export').addEventListener('click',downloadScenario);
     document.addEventListener('dash-tyres-change',render);
-    byId('team-fuel').addEventListener('toggle',()=>{if(byId('team-fuel').open)render();});
-    byId('team-fuel').addEventListener('change',render);
+    const changePace=event=>{window.DashFuel.edit(event.target);render();};
+    byId('team-fuel').addEventListener('change',changePace);
+    byId('pace-controls').addEventListener('change',changePace);
     for(const id of ['weather-source','wind-pace','weather-ftp','weather-mass','weather-body','weather-height','wind-enabled']) byId(id).addEventListener('change',render);
     byId('wind-inspect-form').addEventListener('submit',event=>{
       event.preventDefault();

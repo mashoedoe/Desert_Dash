@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <title>Nedbank Desert Dash 2026 · Spectator map</title>
 <link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css">
-<script defer src="leaflet.js"></script><script defer src="tracking.js"></script><link rel="stylesheet" href="wind.css"><script defer src="wind.js"></script><script defer src="tyre-data.js"></script><script defer src="tyres.js"></script><script defer src="fuel-budget.js"></script><script defer src="dash-weather.js"></script><script defer src="terrain.js"></script><script defer src="app.js"></script>
+<script defer src="leaflet.js"></script><script defer src="tracking.js"></script><link rel="stylesheet" href="wind.css"><script defer src="wind.js"></script><script defer src="tyre-data.js"></script><script defer src="tyres.js"></script><script defer src="pace-model.js"></script><script defer src="fuel-budget.js"></script><script defer src="dash-weather.js"></script><script defer src="terrain.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <header><a class="brand" href="./" aria-label="Nedbank Desert Dash home"><span class="brand-icon">D<span>401</span></span><span>NEDBANK <b>DESERT DASH</b><small>2026 · SPECTATOR MAP</small></span></a><nav><a href="https://desertdashnamibia.com/" target="_blank" rel="noopener noreferrer">Race timing</a><button id="setup-button" class="outline">Tracking &amp; setup</button><button id="share-button" class="light">Share map</button></nav></header>
@@ -50,10 +50,19 @@
 <label class="wind-toggle"><input id="wind-enabled" type="checkbox" checked> Colour route by wind</label>
 </div>
 <p class="wind-explanation">Baseline CP defaults to 300 W. The model adjusts power for elevation and accumulated heat using hourly air temperature, humidity, sunlight and airflow. The Stage 1 climb uses a 175 W cap at km 15–25. Heat resets at handovers. Estimated carbohydrate use applies the same fuel-mix curve to each rider’s modeled power relative to their oxygen- and heat-adjusted capacity. It estimates energy use separately from intake or glycogen draw. Estimates use the 2024 course and immediate handovers from Friday 15:30 CAT. Mass and height examples are editable.</p>
+<div id="pace-controls" class="pace-controls" aria-label="Linked pacing scenarios">
+<p>Edit either adjusted-CP percentage or muscle-stores-used percentage. Both displays use the same scenario. CP is adjusted for the modeled heat and altitude; climb caps and coasting can lower actual average power.</p>
+<div class="pace-input-grid">
+<fieldset><legend>Conservative</legend><label>Adjusted CP (%)<input id="pace-cp-0" type="number" min="5" max="100" step="any" value="60"></label><label>Muscle stores used (%)<input id="fuel-easy" type="number" min="0" max="200" step="any" value="35"></label></fieldset>
+<fieldset><legend>Balanced</legend><label>Adjusted CP (%)<input id="pace-cp-1" type="number" min="5" max="100" step="any" value="68"></label><label>Muscle stores used (%)<input id="fuel-balanced" type="number" min="0" max="200" step="any" value="50"></label></fieldset>
+<fieldset><legend>Brisk</legend><label>Adjusted CP (%)<input id="pace-cp-2" type="number" min="5" max="100" step="any" value="76"></label><label>Muscle stores used (%)<input id="fuel-hard" type="number" min="0" max="200" step="any" value="65"></label></fieldset>
+</div><p id="pace-status" role="status"></p>
+<p>These are generic model scenarios, not personalised fuel-sustainable recommendations. <span class="fuel-warning">LOW GLYCOGEN</span> marks estimated remaining muscle glycogen below 300 mmol/kg dry mass, a review-supported region associated with impaired muscle function. This is a conservative screening warning, not a universal exhaustion cutoff. The public model cannot resolve individual muscle fibres or glycogen pools. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4687103/">Evidence</a></p>
+</div>
 <div id="weather-plans" class="draft-cards"></div>
 <details id="team-fuel" class="wind-tools">
-<summary>Optional · Teammate glycogen budgets</summary>
-<p>Each stage starts with its own rider’s estimated stores. The calculator finds the fastest modeled pace within each budget. It uses the CP, rider mass, equipment and weather inputs above. Later start times use the balanced relay estimate.</p>
+<summary>Optional · Teammate physiology assumptions</summary>
+<p>These advanced example assumptions apply to all three scenarios above. Review them with a coach or relevant physiological knowledge. Each relay stage starts with its own rider’s estimated stores. Arrival weather follows each scenario’s own relay timing.</p>
 <div class="wind-inputs">
 <label>Body fat (%, optional)<input id="fuel-body-fat" type="number" min="1" max="65" step=".1" placeholder="Leave blank if unknown" aria-describedby="fuel-mass-note"></label>
 <label><span id="fuel-leg-label">Leg lean mass (% of rider)</span><input id="fuel-leg" type="number" min="5" max="45" step=".1" value="18" aria-describedby="fuel-mass-note"></label>
@@ -62,9 +71,6 @@
 <label>Starting fill (% of normal stores)<input id="fuel-fill" type="number" min="10" max="150" step="1" value="100"></label>
 <label>Fat oxidation limit (g/h)<input id="fuel-fat" type="number" min="5" max="120" step="1" value="40"></label>
 <label>Muscle share of carbohydrate use (%)<input id="fuel-share" type="number" min="10" max="100" step="1" value="70"></label>
-<label>Easy budget (%)<input id="fuel-easy" type="number" min="1" max="95" step="1" value="35"></label>
-<label>Balanced budget (%)<input id="fuel-balanced" type="number" min="1" max="95" step="1" value="50"></label>
-<label>Hard budget (%)<input id="fuel-hard" type="number" min="1" max="95" step="1" value="65"></label>
 </div>
 <p id="fuel-mass-note">Leave body fat blank to estimate leg lean mass from rider mass. If you enter body fat, the leg percentage applies to fat-free mass instead: rider mass × (1 − body fat / 100). Review the leg percentage for that basis. Fat-free mass includes bone, organs and other tissue; it is not a measurement of cycling muscle.</p>
 <p>The starting values are editable examples. Muscle glycogen is in grams of dry glycogen residue. Total carbohydrate use is in grams of glucose equivalent. The example fat-oxidation limit caps energy supplied by fat. The remaining energy comes from carbohydrate. This estimate uses a fixed muscle share and leaves gut uptake and liver glycogen outside the calculation.</p>
