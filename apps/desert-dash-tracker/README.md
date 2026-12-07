@@ -79,6 +79,8 @@ python model/run_dash_tracker_fuel.py "$env:USERPROFILE\Downloads\dash-stage-1-s
 
 The public app uses its generic calculator and has no connection to the private repo. The stage scenarios are downloaded by the browser. They are also useful with private inputs, so keep them local if personalised.
 
+Standing owner instruction, 7 December 2026: carry any agreed physiology/fuel improvements missing from DashTraining into that private repository. First inspect its existing implementation and linked decisions; reuse mechanisms already present and preserve richer private body-composition/signature inputs. Follow DashTraining's `COACH.md` and `docs/Desert_Dash_Model_Continuity.md`, which records the current comparison. Keep the training plan unchanged.
+
 ## Course and Garmin setup
 
 The 2024 GPX supplies the interactive line and elevation, and the 2025 maps are historical references. The 2026 course was still awaiting verification. The GitHub checkout uses an inactive, read-only Garmin status endpoint for previews. The owner updater and production authentication are maintained in [private DashTraining](https://github.com/mashoedoe/DashTraining/tree/main/integrations/desert-dash-garmin) and deployed through the existing ChatGPT Sites checkout. The private folder contains the overlay command and owner setup instructions.
