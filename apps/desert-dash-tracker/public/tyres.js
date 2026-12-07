@@ -5,50 +5,38 @@
   const distribution = {50:[1,1],48:[.985,1.01],47:[.975,1.02],46.5:[.97,1.03]};
   // Site crosswalk agreed 7 December 2026. SILCA's surface coordinate sets
   // interpolation position; these estimates are not additional field tests.
-  const surfaces = {
-    261:{column:'pavement'}, 246.5:{column:'drum'},
-    235.5:{between:[246.5,212.5]}, 225:{between:[246.5,212.5]},
-    212.5:{column:'cat1'}, 199:{between:[212.5,187]},
-    187:{column:'cat2'}, 170:{column:'cat3'},
-  };
+  const sourceSurfaces={261:'pavement',246.5:'drum',212.5:'cat1',187:'cat2',170:'cat3'};
+  const roadSurfaces=[261,246.5,235.5,225,212.5,199,187,170];
   // SILCA power-calculator reference Crr ratios, anchored to each tyre's
   // pavement Crr. A linear pavement/drum extension can become negative.
   const trackRatios={354:0.0025/0.00375,294:0.0035/0.00375};
   const positive=n=>Number.isFinite(n)&&n>0;
-  const pavementRatios=Object.fromEntries(['drum','cat1','cat2','cat3'].map(column=>{
-    const ratios=Object.values(window.DashTyreData?.tyres||{})
-      .filter(tyre=>positive(tyre.pavement)&&positive(tyre[column]))
-      .map(tyre=>tyre.pavement/tyre[column]).sort((a,b)=>a-b);
-    const middle=Math.floor(ratios.length/2);
-    return [column,ratios.length ? (ratios[middle]+ratios[Math.floor((ratios.length-1)/2)])/2 : null];
-  }));
-  function pavementForTrack(tyre) {
-    if(positive(tyre.pavement))return {value:tyre.pavement,estimated:false};
-    // Prefer the closest available source surface. This inferred baseline is
-    // used only for track estimates; missing measured pavement stays missing.
-    for(const column of ['drum','cat1','cat2','cat3']){
-      if(positive(tyre[column])&&positive(pavementRatios[column]))
-        return {value:tyre[column]*pavementRatios[column],estimated:true};
+  function roadCoefficient(tyre,surface) {
+    const anchors=Object.entries(sourceSurfaces).map(([coordinate,column])=>
+      ({surface:Number(coordinate),value:tyre[column],column}))
+      .filter(anchor=>positive(anchor.value)).sort((a,b)=>b.surface-a.surface);
+    const measured=anchors.find(anchor=>anchor.surface===surface);
+    if(measured)return {value:measured.value,estimated:false};
+    if(anchors.length<2)return null;
+    let start,end;
+    const extrapolated=surface>anchors[0].surface||surface<anchors.at(-1).surface;
+    if(surface>anchors[0].surface)[start,end]=anchors.slice(0,2);
+    else if(surface<anchors.at(-1).surface)[start,end]=anchors.slice(-2);
+    else {
+      start=anchors.findLast(anchor=>anchor.surface>surface);
+      end=anchors.find(anchor=>anchor.surface<surface);
     }
-    return null;
+    const crr=start.value+(start.surface-surface)/(start.surface-end.surface)*(end.value-start.value);
+    return positive(crr) ? {value:crr,estimated:true,extrapolated,anchors:[start,end]} : null;
   }
   function surfaceCoefficient(tyre,surface) {
     if(!tyre)return null;
     if(trackRatios[surface]){
-      const pavement=pavementForTrack(tyre);
+      const pavement=roadCoefficient(tyre,261);
       return pavement ? {value:pavement.value*trackRatios[surface],estimated:true,
         extrapolated:true,pavementEstimated:pavement.estimated} : null;
     }
-    const mapping=surfaces[surface];
-    if(!mapping)return null;
-    if(mapping.column){
-      const crr=tyre[mapping.column];
-      return Number.isFinite(crr)&&crr>0 ? {value:crr,estimated:false} : null;
-    }
-    const [start,end]=mapping.between;
-    const a=surfaceCoefficient(tyre,start),b=surfaceCoefficient(tyre,end);
-    if(!a||!b)return null;
-    return {value:a.value+(start-surface)/(start-end)*(b.value-a.value),estimated:true};
+    return roadSurfaces.includes(surface) ? roadCoefficient(tyre,surface) : null;
   }
   function coefficient(wheel) {
     const field=byId('tyre-'+wheel);

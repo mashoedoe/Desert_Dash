@@ -22,7 +22,7 @@ Pressure estimates use SILCA's supported measured-width range of 20-65 mm. The w
 
 ## Tyre surface mapping
 
-The surface dropdown controls both pressure and the tyre-specific Crr used by the planner. Category 3 gravel remains the default. `public/tyre-data.js` contains only public measurements for the 54 existing tyre choices, taken from the [Karrasch public table](https://www.johnkarrasch.com/articles/91r4i2zatv4c86444ubl0hw4wx02l0) on 7 December 2026. Its drum column is sourced from BRR.
+The surface dropdown controls both pressure and the tyre-specific Crr used by the planner. Category 3 gravel remains the default. `public/tyre-data.js` contains only public measurements for all 60 public tyre choices, taken from the [Karrasch public table](https://www.johnkarrasch.com/articles/91r4i2zatv4c86444ubl0hw4wx02l0) on 7 December 2026. Its drum column is sourced from BRR.
 
 The owner agreed this site-specific crosswalk on 7 December; it is a modelling convention, not a claim that the source tests physically reproduce every named surface:
 
@@ -32,8 +32,8 @@ The owner agreed this site-specific crosswalk on 7 December; it is a modelling c
 | Outdoor concrete track | Extrapolate from pavement using SILCA's track/new-pavement Crr ratio: 14/15 |
 | New pavement | Karrasch pavement |
 | Worn pavement / cracks | BRR drum column in the Karrasch table |
-| Category 1 gravel | Interpolate between worn pavement and Category 2 gravel |
-| Poor pavement / chipseal | Interpolate between worn pavement and Category 2 gravel |
+| Category 1 gravel | Interpolate between nearest available measured surfaces |
+| Poor pavement / chipseal | Interpolate between nearest available measured surfaces |
 | Category 2 gravel | Karrasch Category 1 |
 | Cobblestone | Interpolate between Category 2 and Category 3 gravel |
 | Category 3 gravel | Karrasch Category 2 |
@@ -43,9 +43,21 @@ Interpolation is linear in SILCA's existing surface parameter: worn pavement 246
 
 Track estimates use the [SILCA power calculator's](https://silca.cc/pages/power-calc) unmodified reference Crr values: indoor wood 0.0025, outdoor concrete 0.0035 and new pavement 0.00375. Multiplying each tyre's pavement Crr by these ratios keeps the extrapolation positive and preserves tyre differences. A straight-line continuation of the pavement/drum slope produces nonpositive indoor Crr for 26 of the current tyres, so it is not used. The ratio extension is a site modelling assumption, not a SILCA per-tyre track measurement.
 
-Six tyres lack measured pavement Crr. For track estimates only, infer their pavement baseline from the nearest available measured column, in this order: drum, Category 1, Category 2, Category 3. Multiply that coefficient by the median pavement/source-column ratio among tyres with both positive measurements in this snapshot. This fills no source measurements and changes no pavement/gravel result. Both tracks are available for all 54 tyres. Results say "extrapolated estimate" and additionally disclose when the pavement baseline is estimated.
+Missing road/gravel values now use that tyre's own nearest available measured anchors. Inside the measured range, use the nearest bracketing pair. Outside it, extend the nearest end pair linearly. Exact source measurements remain unchanged. All 59 tyres with two or more source measurements now have all ten surfaces. This also supplies seven missing pavement baselines used by the track ratio extension; no peer-tyre median ratio is used.
 
-Other missing required measurements leave Crr unavailable, with an explicit prompt to enter a measured Crr. No generic SILCA Crr is substituted directly. The existing planner example Crr of 0.0090 remains explicitly disclosed while setup Crr is unavailable. Custom Crr inputs are user-supplied values for the selected surface and are not automatically scaled.
+The Schwalbe G ONE RS PRO 32x50 has only one source measurement (pavement): its two track estimates are available, while the seven other surfaces require a custom Crr. Nonpositive/nonfinite extrapolations would be rejected rather than clamped; none occur for the current table. The existing planner example Crr of 0.0090 remains explicitly disclosed whenever setup Crr is unavailable. Custom Crr inputs are user-supplied values for the selected surface and are not automatically scaled.
+
+## Full curve atlas
+
+Open `public/tyre-curves.html` for the searchable gallery or `public/tyre-curves.pdf` for the 61-page atlas, including one page per tyre. `public/tyre-curves.csv` contains all 600 tyre/surface rows and their measured/interpolated/extrapolated status. These are Crr and recommended-pressure curves against surface, not a measured Crr-versus-inflation-pressure relationship. Pressure curves use nominal width converted to mm and the stated common 110 kg / 700C / high-performance-casing reference setup. Same-width tyres share a pressure curve.
+
+Rebuild the atlas from the production JavaScript calculator with:
+
+```powershell
+python scripts/build-tyre-curves.py
+```
+
+The graph build needs Python with Matplotlib and NumPy plus Node.js. The ordinary Worker build still needs only Node. The exporter uses the production Crr and pressure functions, avoiding a separate Python implementation. Generated HTML uses embedded SVG, the PDF contains vector graphs, and PNG review files/audit metadata stay in the repository's ignored `tmp/tyre-curve-review/` folder.
 
 ## Use the latest private DashTraining signature
 

@@ -37,11 +37,13 @@ const rs='schwalbe-g-one-rs-pro-700-45',rx='schwalbe-g-one-rx-pro-700-45';
 
 test('all tyre records retain the agreed measured surface anchors',()=>{
   const {api,data}=calculator();
-  assert.equal(Object.keys(data).length,54);
+  assert.equal(Object.keys(data).length,60);
   for(const tyre of Object.values(data)) {
     for(const [surface,column] of [[261,'pavement'],[246.5,'drum'],[212.5,'cat1'],[187,'cat2'],[170,'cat3']]) {
       const result=api.surfaceCoefficient(tyre,surface);
-      if(tyre[column]===null)assert.equal(result,null);
+      if(tyre[column]===null){
+        if(result)assert.equal(result.estimated,true);
+      }
       else {close(result.value,tyre[column]);assert.equal(result.estimated,false);}
     }
   }
@@ -55,18 +57,35 @@ test('intermediate surfaces use the correct bounding anchors and SILCA positions
   for(const surface of [235.5,225,199])assert.equal(api.surfaceCoefficient(tyre,surface).estimated,true);
 });
 
-test('missing gravel anchors do not invent Crr data',()=>{
+test('two measured values cover every surface; wider brackets retain their provenance',()=>{
   const {api,data}=calculator();
   for(const tyre of Object.values(data)) {
     for(const [surface,a,b] of [[235.5,'drum','cat1'],[225,'drum','cat1'],[199,'cat1','cat2']]) {
       const result=api.surfaceCoefficient(tyre,surface);
-      if(tyre[a]===null||tyre[b]===null)assert.equal(result,null);
+      if(tyre[a]===null||tyre[b]===null){
+        if(result){
+          assert.equal(result.estimated,true);
+          assert.equal(result.anchors.length,2);
+          for(const anchor of result.anchors)assert.equal(anchor.value,tyre[anchor.column]);
+        }
+      }
       else assert.ok(result.value>=Math.min(tyre[a],tyre[b])&&result.value<=Math.max(tyre[a],tyre[b]));
     }
   }
+  for(const tyre of Object.values(data)){
+    const count=['pavement','drum','cat1','cat2','cat3'].filter(key=>tyre[key]!==null).length;
+    if(count>=2)for(const surface of [354,294,261,246.5,235.5,225,212.5,199,187,170])
+      assert.ok(api.surfaceCoefficient(tyre,surface),`${tyre.name} / ${surface}`);
+  }
+  const wide=api.surfaceCoefficient({pavement:.004,cat1:.008},246.5);
+  close(wide.value,.005195876288659794);
+  assert.equal(wide.extrapolated,false);
+  const outward=api.surfaceCoefficient({cat1:.008,cat2:.011},170);
+  close(outward.value,.013);
+  assert.equal(outward.extrapolated,true);
 });
 
-test('all 54 tyres have positive, ordered track estimates without altering measurements',()=>{
+test('all 60 tyres have positive, ordered track estimates without altering measurements',()=>{
   const {api,data}=calculator();
   let inferred=0;
   for(const tyre of Object.values(data)) {
@@ -84,26 +103,24 @@ test('all 54 tyres have positive, ordered track estimates without altering measu
     }
     assert.equal(JSON.stringify(tyre),before);
   }
-  assert.equal(inferred,6);
+  assert.equal(inferred,7);
   close(api.surfaceCoefficient(data[rs],354).value,.0028);
   close(api.surfaceCoefficient(data[rs],294).value,.00392);
   assert.equal(api.surfaceCoefficient({},354),null);
   assert.equal(api.surfaceCoefficient({},294),null);
 });
 
-test('missing pavement uses the nearest source and reports its inferred baseline',()=>{
+test('missing pavement uses its own nearest two measurements and is labelled',()=>{
   const {api,data,field,change}=calculator();
-  const ratios=Object.values(data).filter(t=>t.pavement&&t.drum)
-    .map(t=>t.pavement/t.drum).sort((a,b)=>a-b);
-  const n=ratios.length,median=(ratios[Math.floor(n/2)]+ratios[Math.floor((n-1)/2)])/2;
-  close(api.surfaceCoefficient({drum:.006},354).value,.006*median*2/3);
+  close(api.surfaceCoefficient({drum:.006,cat1:.009},354).value,.003147058823529412);
+  assert.equal(api.surfaceCoefficient({drum:.006},354),null);
   const id='conti-terra-speed-700-45';
   assert.equal(data[id].pavement,null);
   field('front').value=field('rear').value=id;field('surface').value='354';change();
   assert.match(field('crr').textContent,/extrapolated estimate; pavement baseline also estimated/);
   assert.ok(field('crr').classList.contains('tyre-result-ready'));
   field('surface').value='261';change();
-  assert.match(field('crr').textContent,/unavailable/);
+  assert.match(field('crr').textContent,/extrapolated estimate/);
 });
 
 test('surface changes refresh both wheel fields, setup Crr, pressure and labels',()=>{
@@ -159,9 +176,9 @@ test('HTML loads data before calculator and keeps Category 3 gravel as default',
   for(const wheel of ['front','rear'])assert.match(html,new RegExp('id="tyre-width-'+wheel+'" min="20" max="65"'));
 });
 
-test('all 540 tyre/surface slots have bounded positive Crr or explicitly missing data',()=>{
+test('all 600 tyre/surface slots are covered except seven single-measurement cases',()=>{
   const {api,data}=calculator();
-  const counts={354:54,294:54,261:48,246.5:40,235.5:40,225:40,212.5:54,199:54,187:54,170:36};
+  const counts={354:60,294:60,261:60,246.5:59,235.5:59,225:59,212.5:59,199:59,187:59,170:59};
   let available=0,missing=0;
   for(const [surface,count] of Object.entries(counts)){
     let actual=0;
@@ -173,7 +190,7 @@ test('all 540 tyre/surface slots have bounded positive Crr or explicitly missing
     }
     assert.equal(actual,count);
   }
-  assert.equal(available,474);assert.equal(missing,66);
+  assert.equal(available,593);assert.equal(missing,7);
 });
 
 test('pressure is positive across 55,200 supported input combinations for both wheels',()=>{

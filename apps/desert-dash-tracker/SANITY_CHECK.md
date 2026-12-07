@@ -1,5 +1,20 @@
 # Tyre calculator sanity check - 7 December 2026
 
+## Current full-table curve audit
+
+The complete public table has 60 tyres, not just the original 54 dropdown choices. All 59 tyres with at least two measurements now have all ten surface values, using their own nearest measured anchors to interpolate or extrapolate. Of 600 total cases, 593 are available. The seven unavailable values belong only to Schwalbe G ONE RS PRO 32x50, which has a single pavement measurement. Its pavement and two track values are available. Exact source values stay unchanged; estimated values are explicitly labelled.
+
+Crr spans 0.00181-0.01840 with no nonpositive/nonfinite output. Track ratios remain 2/3 and 14/15 of measured or tyre-specific extrapolated pavement. The previous peer-median pavement fallback has been removed. The full table reveals two small measured pavement/drum reversals: Pirelli Scorpion XC RH 2.4 (0.0052 to 0.0050) and Rene Herse Snoqualmie Pass 44 (0.0043 to 0.0041). Both are source data, not interpolation errors.
+
+[Browse all 60 Crr/pressure curve panels](public/tyre-curves.html), [download the 61-page PDF](public/tyre-curves.pdf), or [inspect all 600 curve rows](public/tyre-curves.csv). Curves use common axes and show measured points, interpolation and extrapolation separately. The PDF includes a summary and one page for every tyre, including the single-measurement case.
+
+Pressure curves use nominal tyre width converted to mm, 110 kg system mass, 700C reference wheels, 17.5 mph, high-performance casing and a 46.5/53.5 load split. Same-width tyres have identical pressure curves; the model does not use tyre-specific pressure-response measurements. This atlas does not establish a measured Crr-versus-inflation-pressure curve or independently validate the extrapolations.
+
+## Earlier audit before general gap filling
+
+The following records the prior 54-tyre revision; its coverage counts are superseded by the full-table audit above.
+
+
 The audit covers all 54 tyre choices and all 10 surface options. All 270 source measurement slots, including missing values, match the [public Karrasch table](https://www.johnkarrasch.com/articles/91r4i2zatv4c86444ubl0hw4wx02l0) read on this date. These checks establish source fidelity and numerical consistency; they do not independently validate the site's surface crosswalk or extrapolated track performance.
 
 | Surface | Available / 54 | Crr range |

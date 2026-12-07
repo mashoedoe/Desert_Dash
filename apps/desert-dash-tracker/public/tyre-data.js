@@ -1,4 +1,4 @@
-// Public surface measurements; BRR drum values are included in the Karrasch table.
+// Public surface measurements; missing values remain null.
 window.DashTyreData = {
   "source": "https://www.johnkarrasch.com/articles/91r4i2zatv4c86444ubl0hw4wx02l0",
   "retrieved_on": "2026-12-07",
@@ -195,6 +195,22 @@ window.DashTyreData = {
       "cat2": 0.0133,
       "cat3": null
     },
+    "rene-herse-snoqualmie-pass-tc-extralight-700-44": {
+      "name": "Rene Herse Snoqualmie Pass TC Extralight 700\u00d744",
+      "drum": 0.0041,
+      "pavement": 0.0043,
+      "cat1": 0.0085,
+      "cat2": null,
+      "cat3": null
+    },
+    "schwalbe-g-one-rs-pro-32-50": {
+      "name": "Schwalbe G ONE RS PRO 32\u00d750",
+      "drum": null,
+      "pavement": 0.004,
+      "cat1": null,
+      "cat2": null,
+      "cat3": null
+    },
     "schwalbe-g-one-rs-pro-700-45": {
       "name": "Schwalbe G ONE RS PRO 700\u00d745",
       "drum": 0.0057,
@@ -250,6 +266,14 @@ window.DashTyreData = {
       "cat1": 0.0072,
       "cat2": 0.0094,
       "cat3": 0.0137
+    },
+    "schwalbe-pro-one-allroad-700-40": {
+      "name": "Schwalbe PRO ONE ALLROAD 700\u00d740",
+      "drum": null,
+      "pavement": 0.0039,
+      "cat1": 0.0086,
+      "cat2": null,
+      "cat3": null
     },
     "schwalbe-racing-ralph-liteskin-pacestar-29-2-1": {
       "name": "Schwalbe Racing Ralph Liteskin PaceStar 29\u00d72.1",
@@ -370,6 +394,30 @@ window.DashTyreData = {
       "cat1": 0.0098,
       "cat2": 0.012,
       "cat3": 0.0147
+    },
+    "vittoria-corsa-pro-control-700-34": {
+      "name": "Vittoria Corsa PRO Control 700\u00d734",
+      "drum": 0.0045,
+      "pavement": null,
+      "cat1": 0.0087,
+      "cat2": null,
+      "cat3": null
+    },
+    "vittoria-corsa-pro-control-700-42": {
+      "name": "Vittoria Corsa PRO Control 700\u00d742",
+      "drum": null,
+      "pavement": 0.0037,
+      "cat1": 0.0086,
+      "cat2": null,
+      "cat3": null
+    },
+    "vittoria-mezcal-xc-race-29-2-4": {
+      "name": "Vittoria Mezcal XC Race 29\u00d72.4",
+      "drum": 0.0069,
+      "pavement": 0.0053,
+      "cat1": null,
+      "cat2": null,
+      "cat3": null
     },
     "vittoria-peyote-xc-race-29-2-25": {
       "name": "Vittoria Peyote XC Race 29\u00d72.25",
