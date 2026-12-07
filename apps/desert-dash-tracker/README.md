@@ -18,6 +18,8 @@ The build needs Node.js and no npm dependencies. It embeds the public assets in 
 
 Run the tyre surface checks from the app directory with `node --test tests/tyres.test.mjs`.
 
+Pressure estimates use SILCA's supported measured-width range of 20-65 mm. The width polynomial is not extrapolated to fat-bike widths. Unsupported inputs or nonpositive/nonfinite results leave pressure unavailable. See the [7 December sanity audit](SANITY_CHECK.md) for coverage, numerical ranges and retained limitations.
+
 ## Tyre surface mapping
 
 The surface dropdown controls both pressure and the tyre-specific Crr used by the planner. Category 3 gravel remains the default. `public/tyre-data.js` contains only public measurements for the 54 existing tyre choices, taken from the [Karrasch public table](https://www.johnkarrasch.com/articles/91r4i2zatv4c86444ubl0hw4wx02l0) on 7 December 2026. Its drum column is sourced from BRR.

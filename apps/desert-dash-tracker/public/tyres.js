@@ -55,7 +55,7 @@
     if(field.value==='custom'){
       const custom=byId('tyre-'+wheel+'-custom');
       const crr=Number(custom.value);
-      return custom.validity.valid&&crr>0 ? {value:crr,estimated:false} : null;
+      return custom.validity.valid&&positive(crr) ? {value:crr,estimated:false} : null;
     }
     return surfaceCoefficient(window.DashTyreData?.tyres[field.value],value('surface'));
   }
@@ -67,6 +67,9 @@
   }
 
   function pressure(width,kg,surface,diameter,speed,casing,balance) {
+    // SILCA's input range is 20-65 mm. The polynomial is not a valid
+    // extension to fat-bike widths and can produce negative pressure there.
+    if(!Number.isFinite(width)||width<20||width>65)return null;
     const stiffness=(kg-50)/2+surface;
     const radius=width+diameter/2;
     const displacement=.5*9.81/(stiffness*(20/width));
@@ -74,7 +77,8 @@
     const center=226.44*widthCurve/(displacement*(2*radius-displacement));
     const speedScale=.97+.06*(speed-10)/23;
     const casingScale=casing || (width<=32?1.05:width<=40?1.06:width<=48?1.07:1.08);
-    return center*speedScale*casingScale*balance;
+    const psi=center*speedScale*casingScale*balance;
+    return Number.isFinite(psi)&&psi>0 ? psi : null;
   }
 
   function update() {
@@ -110,13 +114,17 @@
     byId('tyre-pressure').classList.remove('tyre-result-ready');
     const kg=value('mass') ? value('mass')*value('unit') : Number(byId('weather-mass').value || byId('weather-mass').defaultValue);
     const front=value('width-front'),rear=value('width-rear');
-    if(!front||!rear||kg<35||kg>180||['mass','width-front','width-rear'].some(key=>!byId('tyre-'+key).validity.valid)){
-      byId('tyre-pressure').textContent='Enter both measured widths and a valid system weight to estimate pressure.';
+    if(front<20||front>65||rear<20||rear>65||!Number.isFinite(kg)||kg<35||kg>180||['mass','width-front','width-rear'].some(key=>!byId('tyre-'+key).validity.valid)){
+      byId('tyre-pressure').textContent='Enter measured widths of 20-65 mm and a valid system weight to estimate pressure.';
       return;
     }
     const inputs=[kg,value('surface'),value('diameter'),value('speed'),value('casing')];
     const [frontBalance,rearBalance]=distribution[value('balance')];
     const f=pressure(front,...inputs,frontBalance),r=pressure(rear,...inputs,rearBalance);
+    if(f===null||r===null){
+      byId('tyre-pressure').textContent='A pressure estimate is unavailable for these inputs.';
+      return;
+    }
     const display=p=>(Math.round(p*2)/2).toFixed(1)+' psi ('+(p*.0689476).toFixed(1)+' bar)';
     byId('tyre-pressure').classList.add('tyre-result-ready');
     byId('tyre-pressure').textContent='SILCA-model estimate · Front '+display(f)+' · Rear '+display(r)+'.';

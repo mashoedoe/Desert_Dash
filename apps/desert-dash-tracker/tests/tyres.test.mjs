@@ -156,4 +156,49 @@ test('HTML loads data before calculator and keeps Category 3 gravel as default',
   assert.ok(html.indexOf('src="tyre-data.js"')<html.indexOf('src="tyres.js"'));
   assert.match(html,/<option value="187" selected>Category 3 gravel<\/option>/);
   assert.doesNotMatch(html,/automatically fills in its Karrasch Category 2/);
+  for(const wheel of ['front','rear'])assert.match(html,new RegExp('id="tyre-width-'+wheel+'" min="20" max="65"'));
+});
+
+test('all 540 tyre/surface slots have bounded positive Crr or explicitly missing data',()=>{
+  const {api,data}=calculator();
+  const counts={354:54,294:54,261:48,246.5:40,235.5:40,225:40,212.5:54,199:54,187:54,170:36};
+  let available=0,missing=0;
+  for(const [surface,count] of Object.entries(counts)){
+    let actual=0;
+    for(const tyre of Object.values(data)){
+      const result=api.surfaceCoefficient(tyre,Number(surface));
+      if(!result){missing++;continue;}
+      assert.ok(Number.isFinite(result.value)&&result.value>0&&result.value<.05);
+      actual++;available++;
+    }
+    assert.equal(actual,count);
+  }
+  assert.equal(available,474);assert.equal(missing,66);
+});
+
+test('pressure is positive across 55,200 supported input combinations for both wheels',()=>{
+  const {api}=calculator();
+  let count=0;
+  for(const kg of [35,50,95,110,180])for(let width=20;width<=65;width++)
+    for(const surface of [354,294,261,246.5,235.5,225,212.5,199,187,170])
+      for(const diameter of [559,571,584,622])for(const speed of [14,24])for(const casing of [0,.91,1]){
+        const front=api.pressure(width,kg,surface,diameter,speed,casing,.97);
+        const rear=api.pressure(width,kg,surface,diameter,speed,casing,1.03);
+        assert.ok(Number.isFinite(front)&&front>0);
+        assert.ok(Number.isFinite(rear)&&rear>front);
+        count++;
+      }
+  assert.equal(count,55200);
+});
+
+test('unsupported widths and invalid numerical inputs cannot display pressure results',()=>{
+  const {api,field,change}=calculator();
+  for(const width of [19.9,65.1,80,90,NaN,Infinity])
+    assert.equal(api.pressure(width,110,187,622,17.5,1,.97),null);
+  assert.equal(api.pressure(44,NaN,187,622,17.5,1,.97),null);
+  field('width-front').value=field('width-rear').value='44';change();
+  assert.ok(field('pressure').classList.contains('tyre-result-ready'));
+  field('width-front').value='80';change();
+  assert.match(field('pressure').textContent,/20-65 mm/);
+  assert.ok(!field('pressure').classList.contains('tyre-result-ready'));
 });
