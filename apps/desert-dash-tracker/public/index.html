@@ -46,7 +46,7 @@
 <label>Baseline critical power (W)<input id="weather-ftp" type="number" min="70" max="500" step=".1" value="300"></label>
 <label>Rider + bike (kg)<input id="weather-mass" type="number" min="40" max="180" value="110"></label>
 <label>Rider mass for heat (kg)<input id="weather-body" type="number" min="35" max="150" step=".1" value="95"></label>
-<label>Rider height (m)<input id="weather-height" type="number" min="1.2" max="2.3" step=".01" placeholder="1.80 example"></label>
+<label>Rider height (m)<input id="weather-height" type="number" min="1.2" max="2.3" step=".01" value="1.85"></label>
 <label class="wind-toggle"><input id="wind-enabled" type="checkbox" checked> Colour route by wind</label>
 </div>
 <p class="wind-explanation">Baseline CP defaults to 300 W. The model adjusts power for elevation and accumulated heat using hourly air temperature, humidity, sunlight and airflow. The Stage 1 climb uses a 175 W cap at km 15–25. Heat resets at handovers. Estimated carbohydrate use applies the same fuel-mix curve to each rider’s modeled power relative to their oxygen- and heat-adjusted capacity. It estimates energy use separately from intake or glycogen draw. Estimates use the 2024 course and immediate handovers from Friday 15:30 CAT. Mass and height examples are editable.</p>

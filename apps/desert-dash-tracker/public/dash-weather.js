@@ -155,7 +155,7 @@
       const ftp=Number(byId('weather-ftp').value || byId('weather-ftp').defaultValue), mass=Number(byId('weather-mass').value || byId('weather-mass').defaultValue);
       if(!byId('weather-ftp').validity.valid||!byId('weather-mass').validity.valid) throw new Error('Check power and mass inputs');
       const bodyMass=Number(byId('weather-body').value || byId('weather-body').defaultValue);
-      const height=Number(byId('weather-height').value)||1.8;
+      const height=Number(byId('weather-height').value || byId('weather-height').defaultValue);
       if (!byId('weather-body').validity.valid || !byId('weather-height').validity.valid || bodyMass>mass) throw new Error('Check rider and system mass');
       const plans=levels.map(([name,factor])=>{
         const rows=predict(segments,grids,ftp,factor,mass,window.DashTyres?.crr() ?? .009,bodyMass,height).filter(row=>!current.stage||row.stage===current.stage);
