@@ -55,7 +55,8 @@
 <summary>Optional · Teammate glycogen budgets</summary>
 <p>Each stage starts with its own rider’s estimated stores. The calculator finds the fastest modeled pace within each budget. It uses the CP, rider mass, equipment and weather inputs above. Later start times use the balanced relay estimate.</p>
 <div class="wind-inputs">
-<label>Leg lean mass (% of rider)<input id="fuel-leg" type="number" min="5" max="45" step=".1" value="18"></label>
+<label>Body fat (%, optional)<input id="fuel-body-fat" type="number" min="1" max="65" step=".1" placeholder="Leave blank if unknown" aria-describedby="fuel-mass-note"></label>
+<label><span id="fuel-leg-label">Leg lean mass (% of rider)</span><input id="fuel-leg" type="number" min="5" max="45" step=".1" value="18" aria-describedby="fuel-mass-note"></label>
 <label>Glycogen per kg of leg lean mass (g/kg)<input id="fuel-density" type="number" min="3" max="45" step=".1" value="18"></label>
 <label>Effective cycling pool multiplier<input id="fuel-pool" type="number" min=".5" max="3" step=".1" value="2"></label>
 <label>Starting fill (% of normal stores)<input id="fuel-fill" type="number" min="10" max="150" step="1" value="100"></label>
@@ -65,6 +66,7 @@
 <label>Balanced budget (%)<input id="fuel-balanced" type="number" min="1" max="95" step="1" value="50"></label>
 <label>Hard budget (%)<input id="fuel-hard" type="number" min="1" max="95" step="1" value="65"></label>
 </div>
+<p id="fuel-mass-note">Leave body fat blank to estimate leg lean mass from rider mass. If you enter body fat, the leg percentage applies to fat-free mass instead: rider mass × (1 − body fat / 100). Review the leg percentage for that basis. Fat-free mass includes bone, organs and other tissue; it is not a measurement of cycling muscle.</p>
 <p>The starting values are editable examples. Muscle glycogen is in grams of dry glycogen residue. Total carbohydrate use is in grams of glucose equivalent. The example fat-oxidation limit caps energy supplied by fat. The remaining energy comes from carbohydrate. This estimate uses a fixed muscle share and leaves gut uptake and liver glycogen outside the calculation.</p>
 <p id="team-fuel-status" role="status"></p><div id="team-fuel-results" class="terrain-scroll terrain-panel"></div>
 </details>

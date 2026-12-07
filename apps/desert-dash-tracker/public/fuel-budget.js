@@ -31,6 +31,13 @@
   }
 
   function render(selectedStage, riderMass, simulateStage) {
+    const bodyFat=byId('fuel-body-fat');
+    const hasBodyFat=bodyFat.value.trim()!=='';
+    byId('fuel-leg-label').textContent=hasBodyFat?'Leg lean mass (% of fat-free mass)':'Leg lean mass (% of rider)';
+    if(hasBodyFat&&(!bodyFat.validity.valid||!Number.isFinite(Number(bodyFat.value)))){
+      clear('Enter a valid body-fat percentage from 1 to 65, or leave it blank.');
+      return;
+    }
     const keys=['leg','density','pool','fill','fat','share','easy','balanced','hard'];
     const fields=keys.map(key=>byId('fuel-'+key));
     if(fields.some(field=>!field.value||!field.validity.valid)){
@@ -42,8 +49,10 @@
       clear('Set budgets in ascending order from Easy to Hard.');
       return;
     }
-    const start=riderMass*leg/100*density*multiplier*fill/100;
-    clear(Math.round(start)+' g estimated starting muscle glycogen per stage.');
+    const massBasis=hasBodyFat?riderMass*(1-Number(bodyFat.value)/100):riderMass;
+    const legMass=massBasis*leg/100;
+    const start=legMass*density*multiplier*fill/100;
+    clear(Math.round(start)+' g estimated starting muscle glycogen per stage. Estimated leg lean mass: '+legMass.toFixed(1)+' kg from '+massBasis.toFixed(1)+' kg '+(hasBodyFat?'fat-free mass ('+Number(bodyFat.value)+'% body fat).':'rider mass; body fat not supplied.'));
     const table=document.createElement('table');
     const row=(values,heading=false)=>{
       const tr=document.createElement('tr');

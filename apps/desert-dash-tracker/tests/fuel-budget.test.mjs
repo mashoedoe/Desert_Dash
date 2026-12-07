@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import test from 'node:test';
+
+function calculator() {
+  const elements={};
+  const element=(value='')=>({value,validity:{valid:true},textContent:'',children:[],
+    append(...children){this.children.push(...children);},
+    replaceChildren(...children){this.children=children;},
+    createTHead(){const head=element();this.append(head);return head;},
+    createTBody(){const body=element();this.append(body);return body;}});
+  const inputs={'body-fat':'',leg:'18',density:'18',pool:'2',fill:'100',fat:'40',share:'70',easy:'35',balanced:'50',hard:'65'};
+  for(const [name,value] of Object.entries(inputs))elements['fuel-'+name]=element(value);
+  for(const name of ['fuel-leg-label','team-fuel-status','team-fuel-results'])elements[name]=element();
+  const context=vm.createContext({window:{},document:{
+    getElementById:id=>elements[id],createElement:()=>element(),addEventListener(){}}});
+  vm.runInContext(readFileSync(new URL('../public/fuel-budget.js',import.meta.url),'utf8'),context);
+  let simulations=0;
+  return {elements,render(mass=100){
+    context.window.DashFuel.render(1,mass,()=>{simulations++;return [{eta:0,finish:3600,mechanicalPower:100,carbGrams:100}];});
+  },get simulations(){return simulations;},get status(){return elements['team-fuel-status'].textContent;}};
+}
+
+test('unknown body fat preserves the original store estimate and rider-mass basis',()=>{
+  const c=calculator();c.render();
+  assert.match(c.status,/^648 g/);
+  assert.match(c.status,/18\.0 kg from 100\.0 kg rider mass; body fat not supplied/);
+  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg lean mass (% of rider)');
+  assert.equal(c.elements['team-fuel-results'].children.length,1);
+});
+
+test('known body fat excludes fat mass and identifies the leg-percentage basis',()=>{
+  const c=calculator();c.elements['fuel-body-fat'].value='20';c.render();
+  assert.match(c.status,/^518 g/);
+  assert.match(c.status,/14\.4 kg from 80\.0 kg fat-free mass \(20% body fat\)/);
+  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg lean mass (% of fat-free mass)');
+  c.elements['fuel-leg'].value='22.5';c.render();
+  assert.match(c.status,/^648 g/);
+  c.elements['fuel-body-fat'].value='';c.elements['fuel-leg'].value='18';c.render();
+  assert.match(c.status,/^648 g/);
+  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg lean mass (% of rider)');
+});
+
+test('different fat fractions prevent total body mass alone from doubling stores',()=>{
+  const c=calculator();c.elements['fuel-body-fat'].value='10';c.render(60);
+  assert.match(c.status,/^350 g/);
+  c.elements['fuel-body-fat'].value='40';c.render(120);
+  assert.match(c.status,/^467 g/);
+});
+
+test('invalid optional input clears stale results without running the solver',()=>{
+  const c=calculator();c.render();const before=c.simulations;
+  c.elements['fuel-body-fat'].value='66';c.elements['fuel-body-fat'].validity.valid=false;c.render();
+  assert.match(c.status,/valid body-fat percentage/);
+  assert.equal(c.simulations,before);
+  assert.equal(c.elements['team-fuel-results'].children.length,0);
+});
+
+test('the optional body-fat field has bounds and describes the mass conversion',()=>{
+  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.match(html,/<input id="fuel-body-fat" type="number" min="1" max="65" step="\.1" placeholder="Leave blank if unknown" aria-describedby="fuel-mass-note">/);
+  assert.match(html,/Fat-free mass includes bone, organs and other tissue/);
+});

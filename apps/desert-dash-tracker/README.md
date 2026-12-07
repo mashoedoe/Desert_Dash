@@ -63,6 +63,8 @@ The graph build needs Python with Matplotlib and NumPy plus Node.js. The ordinar
 
 ## Use the latest private DashTraining signature
 
+The optional teammate calculator accepts body-fat percentage. Blank retains the original rider-mass basis. When supplied, it calculates fat-free mass as `rider mass * (1 - body fat / 100)` and applies the editable leg-lean-mass percentage to that basis; the field label and result identify the basis. Fat-free mass is not measured leg muscle. Review the leg percentage when changing basis. This only adjusts the generic starting-store estimate; it does not infer individual fat oxidation, change heat or aerodynamic parameters, or modify the private signature. Run its checks with `node --test tests/fuel-budget.test.mjs`.
+
 Keep both checkouts locally. Update DashTraining from its approved upstream without discarding local work. The local runner reads the current `model/signature_current.json` from that checkout every time.
 
 1. In the tracker, select a stage, weather source and effort. Open **View a private DashTraining result** and download the selected stage scenario.
