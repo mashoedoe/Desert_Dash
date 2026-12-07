@@ -26,6 +26,8 @@ The owner agreed this site-specific crosswalk on 7 December; it is a modelling c
 
 | Website/SILCA surface | Crr source |
 | --- | --- |
+| Indoor wood track | Extrapolate from pavement using SILCA's track/new-pavement Crr ratio: 2/3 |
+| Outdoor concrete track | Extrapolate from pavement using SILCA's track/new-pavement Crr ratio: 14/15 |
 | New pavement | Karrasch pavement |
 | Worn pavement / cracks | BRR drum column in the Karrasch table |
 | Category 1 gravel | Interpolate between worn pavement and Category 2 gravel |
@@ -37,7 +39,11 @@ The owner agreed this site-specific crosswalk on 7 December; it is a modelling c
 
 Interpolation is linear in SILCA's existing surface parameter: worn pavement 246.5, Category 1 gravel 235.5, poor pavement 225, Category 2 gravel 212.5, cobblestone 199 and Category 3 gravel 187. For anchors `(s1,c1)` and `(s2,c2)`, use `c1 + (s1-s)/(s1-s2) * (c2-c1)`. Interpolated results are labelled as estimates. No measured coefficient is scaled by the pressure estimate, and the SILCA pressure calculation is unchanged.
 
-Missing required measurements and both track surfaces leave Crr unavailable, with an explicit prompt to enter a measured Crr. No extrapolation or generic SILCA Crr is substituted. The existing planner example Crr of 0.0090 remains explicitly disclosed while setup Crr is unavailable. Custom Crr inputs are user-supplied values for the selected surface and are not automatically scaled.
+Track estimates use the [SILCA power calculator's](https://silca.cc/pages/power-calc) unmodified reference Crr values: indoor wood 0.0025, outdoor concrete 0.0035 and new pavement 0.00375. Multiplying each tyre's pavement Crr by these ratios keeps the extrapolation positive and preserves tyre differences. A straight-line continuation of the pavement/drum slope produces nonpositive indoor Crr for 26 of the current tyres, so it is not used. The ratio extension is a site modelling assumption, not a SILCA per-tyre track measurement.
+
+Six tyres lack measured pavement Crr. For track estimates only, infer their pavement baseline from the nearest available measured column, in this order: drum, Category 1, Category 2, Category 3. Multiply that coefficient by the median pavement/source-column ratio among tyres with both positive measurements in this snapshot. This fills no source measurements and changes no pavement/gravel result. Both tracks are available for all 54 tyres. Results say "extrapolated estimate" and additionally disclose when the pavement baseline is estimated.
+
+Other missing required measurements leave Crr unavailable, with an explicit prompt to enter a measured Crr. No generic SILCA Crr is substituted directly. The existing planner example Crr of 0.0090 remains explicitly disclosed while setup Crr is unavailable. Custom Crr inputs are user-supplied values for the selected surface and are not automatically scaled.
 
 ## Use the latest private DashTraining signature
 

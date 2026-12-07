@@ -21,7 +21,7 @@ function calculator() {
   const surface=elements['tyre-surface'];
   const names={'261':'New pavement','246.5':'Worn pavement / cracks','235.5':'Category 1 gravel',
     '225':'Poor pavement / chipseal','212.5':'Category 2 gravel','199':'Cobblestone',
-    '187':'Category 3 gravel','170':'Category 4 gravel','354':'Indoor wood track'};
+    '187':'Category 3 gravel','170':'Category 4 gravel','354':'Indoor wood track','294':'Outdoor concrete track'};
   Object.defineProperty(surface,'selectedOptions',{get:()=>[{textContent:names[surface.value]}]});
   const document={getElementById:id=>elements[id],dispatchEvent(){},
     addEventListener:(type,fn)=>listeners[type]=fn};
@@ -55,17 +55,55 @@ test('intermediate surfaces use the correct bounding anchors and SILCA positions
   for(const surface of [235.5,225,199])assert.equal(api.surfaceCoefficient(tyre,surface).estimated,true);
 });
 
-test('missing anchors and track surfaces do not invent Crr data',()=>{
+test('missing gravel anchors do not invent Crr data',()=>{
   const {api,data}=calculator();
   for(const tyre of Object.values(data)) {
-    assert.equal(api.surfaceCoefficient(tyre,354),null);
-    assert.equal(api.surfaceCoefficient(tyre,294),null);
     for(const [surface,a,b] of [[235.5,'drum','cat1'],[225,'drum','cat1'],[199,'cat1','cat2']]) {
       const result=api.surfaceCoefficient(tyre,surface);
       if(tyre[a]===null||tyre[b]===null)assert.equal(result,null);
       else assert.ok(result.value>=Math.min(tyre[a],tyre[b])&&result.value<=Math.max(tyre[a],tyre[b]));
     }
   }
+});
+
+test('all 54 tyres have positive, ordered track estimates without altering measurements',()=>{
+  const {api,data}=calculator();
+  let inferred=0;
+  for(const tyre of Object.values(data)) {
+    const before=JSON.stringify(tyre);
+    const indoor=api.surfaceCoefficient(tyre,354),outdoor=api.surfaceCoefficient(tyre,294);
+    assert.ok(Number.isFinite(indoor.value)&&indoor.value>0);
+    assert.ok(indoor.value<outdoor.value);
+    assert.equal(indoor.extrapolated,true);assert.equal(outdoor.extrapolated,true);
+    assert.equal(indoor.pavementEstimated,tyre.pavement===null);
+    if(tyre.pavement===null)inferred++;
+    else {
+      close(indoor.value,tyre.pavement*2/3);
+      close(outdoor.value,tyre.pavement*14/15);
+      assert.ok(outdoor.value<tyre.pavement);
+    }
+    assert.equal(JSON.stringify(tyre),before);
+  }
+  assert.equal(inferred,6);
+  close(api.surfaceCoefficient(data[rs],354).value,.0028);
+  close(api.surfaceCoefficient(data[rs],294).value,.00392);
+  assert.equal(api.surfaceCoefficient({},354),null);
+  assert.equal(api.surfaceCoefficient({},294),null);
+});
+
+test('missing pavement uses the nearest source and reports its inferred baseline',()=>{
+  const {api,data,field,change}=calculator();
+  const ratios=Object.values(data).filter(t=>t.pavement&&t.drum)
+    .map(t=>t.pavement/t.drum).sort((a,b)=>a-b);
+  const n=ratios.length,median=(ratios[Math.floor(n/2)]+ratios[Math.floor((n-1)/2)])/2;
+  close(api.surfaceCoefficient({drum:.006},354).value,.006*median*2/3);
+  const id='conti-terra-speed-700-45';
+  assert.equal(data[id].pavement,null);
+  field('front').value=field('rear').value=id;field('surface').value='354';change();
+  assert.match(field('crr').textContent,/extrapolated estimate; pavement baseline also estimated/);
+  assert.ok(field('crr').classList.contains('tyre-result-ready'));
+  field('surface').value='261';change();
+  assert.match(field('crr').textContent,/unavailable/);
 });
 
 test('surface changes refresh both wheel fields, setup Crr, pressure and labels',()=>{
@@ -86,9 +124,14 @@ test('surface changes refresh both wheel fields, setup Crr, pressure and labels'
   assert.match(field('crr').textContent,/^Poor pavement \/ chipseal setup Crr:/);
   assert.match(field('crr').textContent,/interpolated estimate/);
   field('surface').value='354';change();
-  assert.equal(field('front-custom').value,'');
-  assert.match(field('crr').textContent,/unavailable/);
-  assert.ok(!field('crr').classList.contains('tyre-result-ready'));
+  assert.equal(field('front-custom').value,'0.00307');
+  assert.equal(field('rear-custom').value,'0.00280');
+  assert.match(field('crr').textContent,/^Indoor wood track setup Crr:.*extrapolated estimate/);
+  assert.ok(field('crr').classList.contains('tyre-result-ready'));
+  field('surface').value='294';change();
+  assert.equal(field('front-custom').value,'0.00429');
+  assert.equal(field('rear-custom').value,'0.00392');
+  assert.match(field('crr').textContent,/^Outdoor concrete track setup Crr:.*extrapolated estimate/);
 });
 
 test('custom Crr remains editable and is not overwritten by surface updates',()=>{

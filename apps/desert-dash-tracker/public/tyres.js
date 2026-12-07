@@ -11,9 +11,36 @@
     212.5:{column:'cat1'}, 199:{between:[212.5,187]},
     187:{column:'cat2'}, 170:{column:'cat3'},
   };
+  // SILCA power-calculator reference Crr ratios, anchored to each tyre's
+  // pavement Crr. A linear pavement/drum extension can become negative.
+  const trackRatios={354:0.0025/0.00375,294:0.0035/0.00375};
+  const positive=n=>Number.isFinite(n)&&n>0;
+  const pavementRatios=Object.fromEntries(['drum','cat1','cat2','cat3'].map(column=>{
+    const ratios=Object.values(window.DashTyreData?.tyres||{})
+      .filter(tyre=>positive(tyre.pavement)&&positive(tyre[column]))
+      .map(tyre=>tyre.pavement/tyre[column]).sort((a,b)=>a-b);
+    const middle=Math.floor(ratios.length/2);
+    return [column,ratios.length ? (ratios[middle]+ratios[Math.floor((ratios.length-1)/2)])/2 : null];
+  }));
+  function pavementForTrack(tyre) {
+    if(positive(tyre.pavement))return {value:tyre.pavement,estimated:false};
+    // Prefer the closest available source surface. This inferred baseline is
+    // used only for track estimates; missing measured pavement stays missing.
+    for(const column of ['drum','cat1','cat2','cat3']){
+      if(positive(tyre[column])&&positive(pavementRatios[column]))
+        return {value:tyre[column]*pavementRatios[column],estimated:true};
+    }
+    return null;
+  }
   function surfaceCoefficient(tyre,surface) {
+    if(!tyre)return null;
+    if(trackRatios[surface]){
+      const pavement=pavementForTrack(tyre);
+      return pavement ? {value:pavement.value*trackRatios[surface],estimated:true,
+        extrapolated:true,pavementEstimated:pavement.estimated} : null;
+    }
     const mapping=surfaces[surface];
-    if(!tyre||!mapping)return null;
+    if(!mapping)return null;
     if(mapping.column){
       const crr=tyre[mapping.column];
       return Number.isFinite(crr)&&crr>0 ? {value:crr,estimated:false} : null;
@@ -71,11 +98,15 @@
     const surface=byId('tyre-surface').selectedOptions[0].textContent;
     const selected=['front','rear'].every(wheel=>byId('tyre-'+wheel).value);
     const estimated=['front','rear'].some(wheel=>coefficient(wheel)?.estimated);
+    const extrapolated=['front','rear'].some(wheel=>coefficient(wheel)?.extrapolated);
+    const pavementEstimated=['front','rear'].some(wheel=>coefficient(wheel)?.pavementEstimated);
     byId('tyre-crr').classList.toggle('tyre-result-ready',result!==null);
     byId('tyre-crr').textContent=result===null ?
       (selected ? surface+' Crr is unavailable for this setup. Choose "Enter a measured Crr" for any wheel without data and enter its value.' :
       'Select both tyres and enter any measured Crr values to calculate setup Crr.')+' The planner uses an example Crr of 0.0090 meanwhile.' :
-      surface+' setup Crr: '+result.toFixed(5)+' (weighted by front/rear load'+(estimated?'; interpolated estimate':'')+').';
+      surface+' setup Crr: '+result.toFixed(5)+' (weighted by front/rear load'+
+      (extrapolated?'; extrapolated estimate':estimated?'; interpolated estimate':'')+
+      (pavementEstimated?'; pavement baseline also estimated':'')+').';
     byId('tyre-pressure').classList.remove('tyre-result-ready');
     const kg=value('mass') ? value('mass')*value('unit') : Number(byId('weather-mass').value || byId('weather-mass').defaultValue);
     const front=value('width-front'),rear=value('width-rear');
