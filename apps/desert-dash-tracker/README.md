@@ -16,6 +16,29 @@ node --check dist/server/index.js
 
 The build needs Node.js and no npm dependencies. It embeds the public assets in a Worker module at `dist/server/index.js`. Use a Worker runtime for the session API. The deployed public URL is hosted on ChatGPT Sites. A GitHub commit alone does not redeploy it.
 
+Run the tyre surface checks from the app directory with `node --test tests/tyres.test.mjs`.
+
+## Tyre surface mapping
+
+The surface dropdown controls both pressure and the tyre-specific Crr used by the planner. Category 3 gravel remains the default. `public/tyre-data.js` contains only public measurements for the 54 existing tyre choices, taken from the [Karrasch public table](https://www.johnkarrasch.com/articles/91r4i2zatv4c86444ubl0hw4wx02l0) on 7 December 2026. Its drum column is sourced from BRR.
+
+The owner agreed this site-specific crosswalk on 7 December; it is a modelling convention, not a claim that the source tests physically reproduce every named surface:
+
+| Website/SILCA surface | Crr source |
+| --- | --- |
+| New pavement | Karrasch pavement |
+| Worn pavement / cracks | BRR drum column in the Karrasch table |
+| Category 1 gravel | Interpolate between worn pavement and Category 2 gravel |
+| Poor pavement / chipseal | Interpolate between worn pavement and Category 2 gravel |
+| Category 2 gravel | Karrasch Category 1 |
+| Cobblestone | Interpolate between Category 2 and Category 3 gravel |
+| Category 3 gravel | Karrasch Category 2 |
+| Category 4 gravel | Karrasch Category 3 |
+
+Interpolation is linear in SILCA's existing surface parameter: worn pavement 246.5, Category 1 gravel 235.5, poor pavement 225, Category 2 gravel 212.5, cobblestone 199 and Category 3 gravel 187. For anchors `(s1,c1)` and `(s2,c2)`, use `c1 + (s1-s)/(s1-s2) * (c2-c1)`. Interpolated results are labelled as estimates. No measured coefficient is scaled by the pressure estimate, and the SILCA pressure calculation is unchanged.
+
+Missing required measurements and both track surfaces leave Crr unavailable, with an explicit prompt to enter a measured Crr. No extrapolation or generic SILCA Crr is substituted. The existing planner example Crr of 0.0090 remains explicitly disclosed while setup Crr is unavailable. Custom Crr inputs are user-supplied values for the selected surface and are not automatically scaled.
+
 ## Use the latest private DashTraining signature
 
 Keep both checkouts locally. Update DashTraining from its approved upstream without discarding local work. The local runner reads the current `model/signature_current.json` from that checkout every time.

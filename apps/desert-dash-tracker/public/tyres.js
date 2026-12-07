@@ -3,19 +3,40 @@
   const byId = id => document.getElementById(id);
   const value = key => Number(byId('tyre-'+key).value);
   const distribution = {50:[1,1],48:[.985,1.01],47:[.975,1.02],46.5:[.97,1.03]};
+  // Site crosswalk agreed 7 December 2026. SILCA's surface coordinate sets
+  // interpolation position; these estimates are not additional field tests.
+  const surfaces = {
+    261:{column:'pavement'}, 246.5:{column:'drum'},
+    235.5:{between:[246.5,212.5]}, 225:{between:[246.5,212.5]},
+    212.5:{column:'cat1'}, 199:{between:[212.5,187]},
+    187:{column:'cat2'}, 170:{column:'cat3'},
+  };
+  function surfaceCoefficient(tyre,surface) {
+    const mapping=surfaces[surface];
+    if(!tyre||!mapping)return null;
+    if(mapping.column){
+      const crr=tyre[mapping.column];
+      return Number.isFinite(crr)&&crr>0 ? {value:crr,estimated:false} : null;
+    }
+    const [start,end]=mapping.between;
+    const a=surfaceCoefficient(tyre,start),b=surfaceCoefficient(tyre,end);
+    if(!a||!b)return null;
+    return {value:a.value+(start-surface)/(start-end)*(b.value-a.value),estimated:true};
+  }
   function coefficient(wheel) {
     const field=byId('tyre-'+wheel);
     if(field.value==='custom'){
       const custom=byId('tyre-'+wheel+'-custom');
-      return custom.validity.valid ? Number(custom.value) || null : null;
+      const crr=Number(custom.value);
+      return custom.validity.valid&&crr>0 ? {value:crr,estimated:false} : null;
     }
-    return Number(field.value)||null;
+    return surfaceCoefficient(window.DashTyreData?.tyres[field.value],value('surface'));
   }
   function crr() {
     const front=coefficient('front'),rear=coefficient('rear');
     if(front===null||rear===null)return null;
     const frontLoad=value('balance')/100;
-    return front*frontLoad+rear*(1-frontLoad);
+    return front.value*frontLoad+rear.value*(1-frontLoad);
   }
 
   function pressure(width,kg,surface,diameter,speed,casing,balance) {
@@ -35,14 +56,26 @@
       const field=byId('tyre-'+wheel+'-custom');
       field.disabled=false;
       field.readOnly=selection!=='custom';
-      if(selection!=='custom')field.value=selection;
-      else if(field.dataset.crrSource!=='custom')field.value='';
+      if(selection!=='custom'){
+        const crr=coefficient(wheel);
+        field.value=crr ? crr.value.toFixed(5) : '';
+        field.placeholder=selection ? 'No Crr data for this surface' : 'Select a tyre';
+      }
+      else {
+        if(field.dataset.crrSource!=='custom')field.value='';
+        field.placeholder='Enter measured Crr';
+      }
       field.dataset.crrSource=selection;
     }
     const result=crr();
+    const surface=byId('tyre-surface').selectedOptions[0].textContent;
+    const selected=['front','rear'].every(wheel=>byId('tyre-'+wheel).value);
+    const estimated=['front','rear'].some(wheel=>coefficient(wheel)?.estimated);
     byId('tyre-crr').classList.toggle('tyre-result-ready',result!==null);
-    byId('tyre-crr').textContent=result===null?'Select both tyres and enter any measured Crr values to calculate setup Crr. The planner uses an example Crr of 0.0090 meanwhile.':
-      'Karrasch Category 2 setup Crr: '+result.toFixed(5)+' (weighted by front/rear load).';
+    byId('tyre-crr').textContent=result===null ?
+      (selected ? surface+' Crr is unavailable for this setup. Choose "Enter a measured Crr" for any wheel without data and enter its value.' :
+      'Select both tyres and enter any measured Crr values to calculate setup Crr.')+' The planner uses an example Crr of 0.0090 meanwhile.' :
+      surface+' setup Crr: '+result.toFixed(5)+' (weighted by front/rear load'+(estimated?'; interpolated estimate':'')+').';
     byId('tyre-pressure').classList.remove('tyre-result-ready');
     const kg=value('mass') ? value('mass')*value('unit') : Number(byId('weather-mass').value || byId('weather-mass').defaultValue);
     const front=value('width-front'),rear=value('width-rear');
@@ -57,7 +90,7 @@
     byId('tyre-pressure').classList.add('tyre-result-ready');
     byId('tyre-pressure').textContent='SILCA-model estimate · Front '+display(f)+' · Rear '+display(r)+'.';
   }
-  window.DashTyres={crr,pressure};
+  window.DashTyres={crr,pressure,surfaceCoefficient};
   document.addEventListener('DOMContentLoaded',()=>{
     byId('tyre-setup').addEventListener('change',()=>{
       update();

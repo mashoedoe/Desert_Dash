@@ -20,3 +20,5 @@ The tracker moved from its ChatGPT Sites source checkout to this repository as a
 16. `7096f983a0ad679b8921d915cbe175b2558347a9` Model the teammate fat-oxidation ceiling.
 
 The GitHub continuation adds a browser-generated stage scenario and a local DashTraining runner. The browser ships no private signature, and the runner produces a private summary for the browser viewer. Public defaults and the generic glycogen model remain separate from the private model.
+
+7 December 2026: connected the surface dropdown to the public per-tyre pavement, BRR drum and three gravel columns. Adopted the owner's site crosswalk, with drum as worn pavement and intermediate Crr estimates positioned on SILCA's surface scale. Results use the selected surface name, distinguish interpolation and report missing data. Added six numerical and UI-state regression checks. The pressure formula, default Category 3 surface and private Garmin integration are retained.
