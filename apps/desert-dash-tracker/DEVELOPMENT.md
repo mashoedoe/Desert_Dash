@@ -1,5 +1,16 @@
 # Development record
 
+8 December 2026 anatomical storage correction: removed the empirical glycogen
+pool multiplier control and calculation. Starting stores now equal leg/hip
+muscle mass x glycogen concentration x starting fill. The default changes from
+615.6 g to 307.8 g with the same muscle mass. All linked pacing scenarios use
+the corrected store. Loading changes concentration. Old private results must
+be rerun with the anatomical-store fuel model; legacy/unreplayed results are
+rejected. Preserved the production map-tile referrer-policy fix in public source.
+Published as Sites version 29 from source
+`c97dbb7f676291612296a243f930f577388aae18`. Deployment succeeded; all 28 public
+checks pass. The private Garmin owner files remain unchanged.
+
 8 December 2026 muscle-region clarification: the teammate input now explicitly
 means leg + hip skeletal muscle, including glutes once. Density, mass-basis
 labels and results use the same definition. The result separates the glycogen

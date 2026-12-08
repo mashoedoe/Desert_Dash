@@ -232,7 +232,7 @@ for (const [i, tab] of tabs.entries()) {
 }
 if (typeof L !== 'undefined') {
   routeMap = L.map('map', {scrollWheelZoom:false});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(routeMap);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, referrerPolicy:'strict-origin-when-cross-origin', attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(routeMap);
   courseLayers = L.layerGroup().addTo(routeMap);
   for (const [lat, lon, label] of [[-22.56,17.08,'Windhoek area'],[-22.68,14.53,'Swakopmund area']]) {
     L.circleMarker([lat,lon], {radius:7,color:'#142f29',fillColor:'#d5f56c',fillOpacity:1}).bindPopup(label).addTo(routeMap);

@@ -25,18 +25,18 @@
       clear('Enter a valid body-fat percentage from 1 to 65, or leave it blank.');
       return;
     }
-    const inputKeys=['leg','density','pool','fill','fat','share'];
+    const inputKeys=['leg','density','fill','fat','share'];
     const fields=inputKeys.map(key=>byId('fuel-'+key));
     fields.push(...keys.map((key,i)=>byId(modes[i]==='cp'?'pace-cp-'+i:'fuel-'+key)));
     if(fields.some(field=>!field.value||!field.validity.valid)){
       clear('Enter a valid value for each glycogen input.');
       return;
     }
-    const [leg,density,multiplier,fill,fatLimit,share]=fields.map(field=>Number(field.value));
+    const [leg,density,fill,fatLimit,share]=fields.map(field=>Number(field.value));
     const massBasis=hasBodyFat?riderMass*(1-Number(bodyFat.value)/100):riderMass;
     const legMass=massBasis*leg/100;
-    const start=legMass*density*multiplier*fill/100;
-    clear(Math.round(start)+' g modeled starting glycogen pool per stage. Estimated leg + hip muscle, including glutes: '+legMass.toFixed(1)+' kg from '+massBasis.toFixed(1)+' kg '+(hasBodyFat?'fat-free mass ('+Number(bodyFat.value)+'% body fat).':'rider mass; body fat not supplied.')+' Before the empirical pool multiplier: '+Math.round(legMass*density*fill/100)+' g. Multiplier: '+multiplier+'×; glutes are already included in muscle mass.');
+    const start=legMass*density*fill/100;
+    clear(Math.round(start)+' g estimated starting muscle glycogen per stage = '+legMass.toFixed(1)+' kg muscle × '+density+' g/kg × '+fill+'% starting fill. Estimated leg + hip muscle, including glutes: '+legMass.toFixed(1)+' kg from '+massBasis.toFixed(1)+' kg '+(hasBodyFat?'fat-free mass ('+Number(bodyFat.value)+'% body fat).':'rider mass; body fat not supplied.'));
     const requests=keys.map((key,i)=>({mode:modes[i],value:targets[i]}));
     const plans=window.DashPace.calculate(simulateStage,{stage:selectedStage,start,share:share/100,fatLimit,density,fill},requests);
     const table=document.createElement('table');
@@ -67,6 +67,10 @@
   }
 
   function parsePersonal(data) {
+    const basis=data?.glycogen_store_basis ?? data?.stores?.glycogen_store_basis;
+    if(data?.fuel_version!=='2026-12-08-anatomical-stores-v1'||basis?.legacy_pool_scenario||basis?.history_requires_replay){
+      throw new Error('Rerun this scenario with the updated DashTraining anatomical-store model. Older or unreplayed store assumptions cannot be used as a current result.');
+    }
     const used=data?.muscle_glycogen_used_g ?? data?.stores?.muscle_glycogen_used_g;
     const remaining=data?.muscle_glycogen_left_g ?? data?.stores?.muscle_glycogen_left_g;
     const carbs=data?.cho_g;
@@ -106,5 +110,5 @@
     display();
   });
 
-  window.DashFuel={render,clear,edit};
+  window.DashFuel={render,clear,edit,parsePersonal};
 })();

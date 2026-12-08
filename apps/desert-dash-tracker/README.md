@@ -75,10 +75,15 @@ Run `node --test tests/pace-model.test.mjs tests/pace-integration.test.mjs tests
 
 The teammate muscle input means **both legs and hips, including glutes**. The
 18% example is a generic muscle-mass assumption; no separate glute allowance is
-added. The glycogen pool multiplier is a separate empirical adjustment, not
-additional muscle mass or evidence of extra anatomical storage. The result
-shows the glycogen estimate before this multiplier as well as the modeled pool.
-This clarification leaves numerical defaults and pacing equations unchanged.
+added. Starting glycogen is muscle mass x glycogen concentration x starting
+fill. The former empirical x2 capacity multiplier and its input are removed.
+At the retained 95 kg / 18% / 18 g/kg / 100% defaults, this is 307.8 g per rider,
+previously 615.6 g. Loading changes concentration, not muscle mass. The linked
+pace solver recalculates all scenarios from this corrected store.
+
+The private-result viewer requires `2026-12-08-anatomical-stores-v1` results and
+rejects explicitly legacy or unreplayed states. Rerun old result files with the
+updated private runner rather than treating doubled historical pools as current.
 
 The optional teammate calculator accepts body-fat percentage. Blank retains the original rider-mass basis. When supplied, it calculates fat-free mass as `rider mass * (1 - body fat / 100)` and applies the editable leg + hip muscle percentage to that basis; the field label and result identify the basis. Fat-free mass is not measured muscle. Review the muscle percentage when changing basis. This only adjusts the generic starting-store estimate; it does not infer individual fat oxidation, change heat or aerodynamic parameters, or modify the private signature. Run its checks with `node --test tests/fuel-budget.test.mjs`.
 
