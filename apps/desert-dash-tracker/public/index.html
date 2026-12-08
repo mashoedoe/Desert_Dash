@@ -65,14 +65,14 @@
 <p>These advanced example assumptions apply to all three scenarios above. Review them with a coach or relevant physiological knowledge. Each relay stage starts with its own rider’s estimated stores. Arrival weather follows each scenario’s own relay timing.</p>
 <div class="wind-inputs">
 <label>Body fat (%, optional)<input id="fuel-body-fat" type="number" min="1" max="65" step=".1" placeholder="Leave blank if unknown" aria-describedby="fuel-mass-note"></label>
-<label><span id="fuel-leg-label">Leg lean mass (% of rider)</span><input id="fuel-leg" type="number" min="5" max="45" step=".1" value="18" aria-describedby="fuel-mass-note"></label>
-<label>Glycogen per kg of leg lean mass (g/kg)<input id="fuel-density" type="number" min="3" max="45" step=".1" value="18"></label>
-<label>Effective cycling pool multiplier<input id="fuel-pool" type="number" min=".5" max="3" step=".1" value="2"></label>
+<label><span id="fuel-leg-label">Leg + hip muscle (% of rider)</span><input id="fuel-leg" type="number" min="5" max="45" step=".1" value="18" aria-describedby="fuel-mass-note"></label>
+<label>Glycogen per kg of leg + hip muscle (g/kg)<input id="fuel-density" type="number" min="3" max="45" step=".1" value="18"></label>
+<label>Empirical glycogen pool multiplier<input id="fuel-pool" type="number" min=".5" max="3" step=".1" value="2" aria-describedby="fuel-mass-note"></label>
 <label>Starting fill (% of normal stores)<input id="fuel-fill" type="number" min="10" max="150" step="1" value="100"></label>
 <label>Fat oxidation limit (g/h)<input id="fuel-fat" type="number" min="5" max="120" step="1" value="40"></label>
 <label>Muscle share of carbohydrate use (%)<input id="fuel-share" type="number" min="10" max="100" step="1" value="70"></label>
 </div>
-<p id="fuel-mass-note">Leave body fat blank to estimate leg lean mass from rider mass. If you enter body fat, the leg percentage applies to fat-free mass instead: rider mass × (1 − body fat / 100). Review the leg percentage for that basis. Fat-free mass includes bone, organs and other tissue; it is not a measurement of cycling muscle.</p>
+<p id="fuel-mass-note">Use the combined skeletal muscle of both legs and hips, including glutes. Count the glutes once. Leave body fat blank to estimate this muscle mass from rider mass. If you enter body fat, the muscle percentage applies to fat-free mass instead: rider mass × (1 − body fat / 100). Review the muscle percentage for that basis. Fat-free mass includes bone, organs and other tissue; it is not a measurement of cycling muscle. The separate pool multiplier scales modeled glycogen; glutes are already included in muscle mass. It is an empirical adjustment, not extra anatomical storage.</p>
 <p>The starting values are editable examples. Muscle glycogen is in grams of dry glycogen residue. Total carbohydrate use is in grams of glucose equivalent. The example fat-oxidation limit caps energy supplied by fat. The remaining energy comes from carbohydrate. This estimate uses a fixed muscle share and leaves gut uptake and liver glycogen outside the calculation.</p>
 <p id="team-fuel-status" role="status"></p><div id="team-fuel-results" class="terrain-scroll terrain-panel"></div>
 </details>

@@ -20,7 +20,7 @@
   function render(selectedStage, riderMass, simulateStage) {
     const bodyFat=byId('fuel-body-fat');
     const hasBodyFat=bodyFat.value.trim()!=='';
-    byId('fuel-leg-label').textContent=hasBodyFat?'Leg lean mass (% of fat-free mass)':'Leg lean mass (% of rider)';
+    byId('fuel-leg-label').textContent=hasBodyFat?'Leg + hip muscle (% of fat-free mass)':'Leg + hip muscle (% of rider)';
     if(hasBodyFat&&(!bodyFat.validity.valid||!Number.isFinite(Number(bodyFat.value)))){
       clear('Enter a valid body-fat percentage from 1 to 65, or leave it blank.');
       return;
@@ -36,7 +36,7 @@
     const massBasis=hasBodyFat?riderMass*(1-Number(bodyFat.value)/100):riderMass;
     const legMass=massBasis*leg/100;
     const start=legMass*density*multiplier*fill/100;
-    clear(Math.round(start)+' g estimated starting muscle glycogen per stage. Estimated leg lean mass: '+legMass.toFixed(1)+' kg from '+massBasis.toFixed(1)+' kg '+(hasBodyFat?'fat-free mass ('+Number(bodyFat.value)+'% body fat).':'rider mass; body fat not supplied.'));
+    clear(Math.round(start)+' g modeled starting glycogen pool per stage. Estimated leg + hip muscle, including glutes: '+legMass.toFixed(1)+' kg from '+massBasis.toFixed(1)+' kg '+(hasBodyFat?'fat-free mass ('+Number(bodyFat.value)+'% body fat).':'rider mass; body fat not supplied.')+' Before the empirical pool multiplier: '+Math.round(legMass*density*fill/100)+' g. Multiplier: '+multiplier+'×; glutes are already included in muscle mass.');
     const requests=keys.map((key,i)=>({mode:modes[i],value:targets[i]}));
     const plans=window.DashPace.calculate(simulateStage,{stage:selectedStage,start,share:share/100,fatLimit,density,fill},requests);
     const table=document.createElement('table');

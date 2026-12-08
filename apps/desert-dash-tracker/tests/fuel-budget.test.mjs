@@ -28,7 +28,7 @@ test('unknown body fat preserves the original store estimate and rider-mass basi
   const c=calculator();c.render();
   assert.match(c.status,/^648 g/);
   assert.match(c.status,/18\.0 kg from 100\.0 kg rider mass; body fat not supplied/);
-  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg lean mass (% of rider)');
+  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg + hip muscle (% of rider)');
   assert.equal(c.elements['team-fuel-results'].children.length,1);
 });
 
@@ -36,12 +36,12 @@ test('known body fat excludes fat mass and identifies the leg-percentage basis',
   const c=calculator();c.elements['fuel-body-fat'].value='20';c.render();
   assert.match(c.status,/^518 g/);
   assert.match(c.status,/14\.4 kg from 80\.0 kg fat-free mass \(20% body fat\)/);
-  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg lean mass (% of fat-free mass)');
+  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg + hip muscle (% of fat-free mass)');
   c.elements['fuel-leg'].value='22.5';c.render();
   assert.match(c.status,/^648 g/);
   c.elements['fuel-body-fat'].value='';c.elements['fuel-leg'].value='18';c.render();
   assert.match(c.status,/^648 g/);
-  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg lean mass (% of rider)');
+  assert.equal(c.elements['fuel-leg-label'].textContent,'Leg + hip muscle (% of rider)');
 });
 
 test('different fat fractions prevent total body mass alone from doubling stores',()=>{

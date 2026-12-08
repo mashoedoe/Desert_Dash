@@ -1,5 +1,16 @@
 # Development record
 
+8 December 2026 muscle-region clarification: the teammate input now explicitly
+means leg + hip skeletal muscle, including glutes once. Density, mass-basis
+labels and results use the same definition. The result separates the glycogen
+estimate before the empirical multiplier from the modeled pool. Numerical
+defaults and pacing equations are retained; no extra glute mass is added.
+DashTraining's private lower-body mass proxy already spans hips and legs.
+Published as Sites version 27 from source commit
+`1a0e513cf6eecd55cdb889db451048e25fffc053`; production deployment succeeded.
+All 26 public checks passed, including shared pacing on the real GPX. The
+private Garmin overlay was retained with all four owner files unchanged.
+
 The tracker moved from its ChatGPT Sites source checkout to this repository as a public source snapshot with a preview-only tracking endpoint. The Hosted Sites source retains the original Git commits. The following is the chronology through the last pre-integration live revision.
 
 1. `bf62bcd34216c79cb0f6144ddb687fedfe8e54aa` Create the separate public spectator guide.

@@ -73,7 +73,14 @@ Run `node --test tests/pace-model.test.mjs tests/pace-integration.test.mjs tests
 
 ## Use the latest private DashTraining signature
 
-The optional teammate calculator accepts body-fat percentage. Blank retains the original rider-mass basis. When supplied, it calculates fat-free mass as `rider mass * (1 - body fat / 100)` and applies the editable leg-lean-mass percentage to that basis; the field label and result identify the basis. Fat-free mass is not measured leg muscle. Review the leg percentage when changing basis. This only adjusts the generic starting-store estimate; it does not infer individual fat oxidation, change heat or aerodynamic parameters, or modify the private signature. Run its checks with `node --test tests/fuel-budget.test.mjs`.
+The teammate muscle input means **both legs and hips, including glutes**. The
+18% example is a generic muscle-mass assumption; no separate glute allowance is
+added. The glycogen pool multiplier is a separate empirical adjustment, not
+additional muscle mass or evidence of extra anatomical storage. The result
+shows the glycogen estimate before this multiplier as well as the modeled pool.
+This clarification leaves numerical defaults and pacing equations unchanged.
+
+The optional teammate calculator accepts body-fat percentage. Blank retains the original rider-mass basis. When supplied, it calculates fat-free mass as `rider mass * (1 - body fat / 100)` and applies the editable leg + hip muscle percentage to that basis; the field label and result identify the basis. Fat-free mass is not measured muscle. Review the muscle percentage when changing basis. This only adjusts the generic starting-store estimate; it does not infer individual fat oxidation, change heat or aerodynamic parameters, or modify the private signature. Run its checks with `node --test tests/fuel-budget.test.mjs`.
 
 Keep both checkouts locally. Update DashTraining from its approved upstream without discarding local work. The local runner reads the current `model/signature_current.json` from that checkout every time.
 
